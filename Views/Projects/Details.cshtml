@@ -45,7 +45,7 @@
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div>
             <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
-                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-purple" />
+                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-purple"></span>
                 <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Tổng ngân sách</p>
                 <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@String.Format("{0:N0} ₫", Model.Budget)</p>
                 <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">2 nguồn tài trợ</p>
@@ -53,7 +53,7 @@
         </div>
         <div>
             <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
-                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-success" />
+                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-success"></span>
                 <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Đã chi được duyệt</p>
                 <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@String.Format("{0:N0} ₫", Model.UsedBudget)</p>
                 <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@Model.Expenses.Count khoản đã ghi nhận</p>
@@ -61,7 +61,7 @@
         </div>
         <div>
             <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
-                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full" />
+                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full"></span>
                 <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Ngân sách còn lại</p>
                 <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@String.Format("{0:N0} ₫", Model.RemainingBudget)</p>
                 <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@(Model.Budget > 0 ? Math.Round(Model.RemainingBudget / Model.Budget * 100) + "% tổng quỹ" : "0% tổng quỹ")</p>
@@ -69,7 +69,7 @@
         </div>
         <div>
             <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
-                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-orange" />
+                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-orange"></span>
                 <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Chờ quyết định</p>
                 <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@Model.Expenses.Count(e => e.StatusLabel == "Chờ duyệt")</p>
                 <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">Cần bạn kiểm tra</p>
@@ -84,7 +84,7 @@
             <span class="text-sm font-medium text-slate-900">@Model.ProgressPercent:F1%</span>
         </div>
         <div class="h-2 overflow-hidden rounded-full bg-muted">
-            <div class="h-full rounded-full transition-all duration-500" style="width:@Model.ProgressPercent%; background:bg-brand-indigo" />
+<div class="h-full rounded-full transition-all duration-500" style="width:@Model.ProgressPercent%; background:bg-brand-indigo"></div>
         </div>
     </div>
 
