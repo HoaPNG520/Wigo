@@ -6,8 +6,40 @@
     <title>@ViewData["Title"] - Wigo</title>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script type="importmap"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Be Vietnam Pro"', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                purple: '#5b2daa',
+                'purple-deep': '#371b5c',
+                lavender: '#f2ebff',
+                ink: '#2d2540',
+                yellow: '#fff8e2'
+              },
+              primary: '#5b2daa',
+              'primary-foreground': '#ffffff',
+              secondary: '#f3eeff',
+              'secondary-foreground': '#5b2daa',
+              muted: '#fbf9ff',
+              'muted-foreground': '#716c7a',
+              success: '#10b981',
+              'success-soft': '#d1fae5',
+            },
+            boxShadow: {
+              'lift': '0 14px 32px rgba(91, 45, 170, 0.26)',
+              'card': '0 30px 85px rgba(55, 27, 92, 0.14)'
+            }
+          }
+        }
+      }
+    </script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/live-bundle.css" />
     <link rel="icon" href="~/brand/favicon.png" type="image/png">
     <link rel="apple-touch-icon" href="~/brand/uii-app-icon.png">
 </head>
