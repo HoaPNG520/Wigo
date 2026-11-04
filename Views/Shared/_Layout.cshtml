@@ -1,87 +1,86 @@
 ﻿<!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Wigo</title>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script type="importmap"></script>
+    <link rel="icon" href="~/brand/favicon.png" />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Tailwind v3 CDN + Configuration -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['"Be Vietnam Pro"', 'sans-serif'],
-            },
-            colors: {
-              brand: {
-                purple: '#5b2daa',
-                'purple-deep': '#371b5c',
-                lavender: '#f2ebff',
-                ink: '#2d2540',
-                yellow: '#fff8e2'
-              },
-              primary: '#5b2daa',
-              'primary-foreground': '#ffffff',
-              secondary: '#f3eeff',
-              'secondary-foreground': '#5b2daa',
-              muted: '#fbf9ff',
-              'muted-foreground': '#716c7a',
-              success: '#10b981',
-              'success-soft': '#d1fae5',
-            },
-            boxShadow: {
-              'lift': '0 14px 32px rgba(91, 45, 170, 0.26)',
-              'card': '0 30px 85px rgba(55, 27, 92, 0.14)'
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: { sans: ['"Be Vietnam Pro"', 'sans-serif'] },
+                        colors: {
+                            brand: { purple: '#5b2daa', 'purple-deep': '#371b5c', lavender: '#f2ebff', ink: '#2d2540', yellow: '#fff8e2' },
+                            primary: '#5b2daa', 'primary-foreground': '#ffffff', secondary: '#f3eeff', 'secondary-foreground': '#5b2daa',
+                            muted: '#fbf9ff', 'muted-foreground': '#716c7a', success: '#10b981', 'success-soft': '#d1fae5'
+                        },
+                        boxShadow: {
+                            'lift': '0 14px 32px rgba(91, 45, 170, 0.26)',
+                            'card': '0 30px 85px rgba(55, 27, 92, 0.14)'
+                        }
+                    }
+                }
             }
-          }
-        }
-      }
     </script>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="icon" href="~/brand/favicon.png" type="image/png">
-    <link rel="apple-touch-icon" href="~/brand/uii-app-icon.png">
 </head>
-<body style="font-family: 'Be Vietnam Pro', sans-serif;">
-@if(User.Identity?.IsAuthenticated ?? false)
-    {
-        <header class="relative z-20 border-b border-primary/8 bg-white/90 backdrop-blur-xl">
-            <div class="mx-auto flex h-[84px] max-w-[1408px] items-center justify-between px-5 sm:px-8 lg:h-[108px] 2xl:px-0">
-                <div class="flex items-center gap-3 sm:gap-4">
-                    <img src="~/brand/live-logo.png" alt="Biểu tượng WIGO" class="h-12 w-auto sm:h-14 lg:h-16">
-                    <div>
-                        <strong class="block text-[24px] leading-none font-extrabold tracking-[-0.045em] text-brand-purple-deep sm:text-[29px] lg:text-[34px]">WIGO</strong>
-                        <span class="mt-1 hidden text-xs font-semibold text-brand-ink/65 sm:block lg:text-sm">Rõ chữ tin, trọn chữ tín</span>
+
+<body class="font-sans antialiased text-brand-ink bg-[#fbf9ff]">
+    <header class="relative z-20 border-b border-primary/10 bg-white/90 backdrop-blur-xl">
+        <div
+            class="mx-auto flex h-[84px] max-w-[1408px] items-center justify-between px-5 sm:px-8 lg:h-[108px] 2xl:px-0">
+            <a href="/" class="flex items-center gap-3 sm:gap-4">
+                <img src="~/brand/live-logo.png" alt="WIGO" class="h-12 w-auto sm:h-14 lg:h-16" />
+                <div>
+                    <strong
+                    class="block text-[24px] leading-none font-extrabold tracking-tight text-brand-purple-deep sm:text-[29px] lg:text-[34px]">WIGO</strong>
+                    <span class="mt-1 hidden text-xs font-semibold text-brand-ink/65 sm:block lg:text-sm">Rõ chữ tin,
+                        trọn chữ tín</span>
                     </div>
-                </div>
-                <a asp-controller="Account" asp-action="Login" class="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding font-semibold whitespace-nowrap transition-all duration-200 outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="w-4"])]:w-4 h-4 bg-primary text-primary-foreground hover:-translate-y-0.5 hover:bg-brand-purple-deep hover:shadow-[0_12px_30px_rgb(55_27_92/24%)] gap-1.5 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 h-11 rounded-full px-4 text-sm shadow-[0_14px_32px_rgb(91_45_170/26%)] sm:px-7 lg:h-13 lg:px-9 lg:text-base">
-                    <span>Đăng nhập</span><span class="hidden sm:inline">quản lý</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
                 </a>
+            
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm font-medium">@User.Identity.Name</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit"
+                                    class="inline-flex shrink-0 items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-brand-purple-deep shadow-lift whitespace-nowrap">
+                                Đăng xuất
+                            </button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login"
+                       class="inline-flex shrink-0 items-center justify-center rounded-full bg-primary px-6 py-2 text-sm font-semibold text-white transition-all hover:bg-brand-purple-deep shadow-lift whitespace-nowrap gap-1.5 h-11 sm:px-8 lg:h-13 lg:px-10 lg:text-base">
+                        <span>Đăng nhập</span><span class="hidden sm:inline">quản lý</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                             class="w-4 h-4">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
+                    </a>
+                }
             </div>
         </header>
-    }
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         @RenderBody()
-    </main>
 
-@if(User.Identity?.IsAuthenticated ?? false)
-    {
-        <div class="ml-4">
-            <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="text-sm font-medium text-gray-600 hover:text-purple-600 transition-colors">
-                    Đăng xuất
-                </button>
-            </form>
-            <span class="ml-4 text-sm text-purple-500 hover:underline">
-                Hồ sơ
-            </span>
-        </div>
-    }
+        @await RenderSectionAsync("Scripts", required: false)
+    </body>
 
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
 </html>
