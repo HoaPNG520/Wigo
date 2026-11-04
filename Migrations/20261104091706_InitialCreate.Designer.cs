@@ -12,7 +12,7 @@ using Wigo.Data;
 namespace Wigo.Migrations
 {
     [DbContext(typeof(WigoDbContext))]
-    [Migration("20261104075539_InitialCreate")]
+    [Migration("20261104091706_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -210,7 +210,7 @@ namespace Wigo.Migrations
                         {
                             Id = 1,
                             Amount = 125000m,
-                            CreatedDate = new DateTime(2026, 11, 4, 7, 55, 38, 141, DateTimeKind.Utc).AddTicks(1019),
+                            CreatedDate = new DateTime(2026, 11, 4, 12, 0, 0, 0, DateTimeKind.Utc),
                             Currency = "VNĐ",
                             Description = "Sample pending expense",
                             ProjectId = 1,
@@ -259,7 +259,7 @@ namespace Wigo.Migrations
                         {
                             Id = 1,
                             Budget = 50000000m,
-                            CreatedDate = new DateTime(2026, 11, 4, 7, 55, 38, 141, DateTimeKind.Utc).AddTicks(1019),
+                            CreatedDate = new DateTime(2026, 11, 4, 12, 0, 0, 0, DateTimeKind.Utc),
                             Name = "ttce-2026 – Trung thu cho em 2026",
                             Status = 1
                         });
@@ -281,7 +281,6 @@ namespace Wigo.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("GeneratedByUserId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime>("GeneratedDate")
@@ -352,7 +351,7 @@ namespace Wigo.Migrations
                         {
                             Id = 1,
                             ExpenseId = 1,
-                            ExpiresAt = new DateTime(2026, 11, 5, 7, 55, 38, 141, DateTimeKind.Utc).AddTicks(1019),
+                            ExpiresAt = new DateTime(2026, 11, 5, 12, 0, 0, 0, DateTimeKind.Utc),
                             Token = "tk_7R2K9M"
                         });
                 });
@@ -512,8 +511,7 @@ namespace Wigo.Migrations
                     b.HasOne("Wigo.Models.User", "GeneratedByUser")
                         .WithMany()
                         .HasForeignKey("GeneratedByUserId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("GeneratedByUser");
                 });

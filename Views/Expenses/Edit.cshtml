@@ -1,0 +1,269 @@
+@model Wigo.ViewModels.ExpenseEditViewModel
+
+@{
+    ViewData["Title"] = "Kiểm tra thông tin";
+    Layout = "_Layout";
+}
+
+<!-- Header -->
+<div class="border-b border-slate-200 pb-4 mb-4">
+    <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+            <button class="flex items-center gap-2 text-purple-600 hover:text-purple-800 transition-colors" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline-block">
+                    <path d="M15 19l-7-7 7-7M5 12l7 7 7-7"/>
+                </svg>
+                Quay lại
+            </button>
+            <span class="eyebrow">Bước 2 / 2</span>
+        </div>
+        <span class="text-sm text-slate-500">Đã xử lý 3 chứng từ</span>
+    </div>
+    <h1 class="text-2xl font-bold text-[var(--brand-ink)] mb-1">Kiểm tra thông tin</h1>
+    <p class="text-sm text-slate-400">Xác nhận các trường dưới 85% trước khi gửi.</p>
+</div>
+
+<!-- Warning banner -->
+<div class="bg-[#fff7e8] border-l-4 border-[var(--brand-orange)] p-3 mb-4 rounded-t-md rounded-b-none">
+    <div class="flex items-start gap-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
+            <path d="M12 9v2m0 4h.01m-6.9l-1.7-1.7a5 5 0 0 1 7.8-7.8l1.7 1.7m-13.6 13.6l-1.7-1.7a5 5 0 0 1 7.8-7.8l1.7 1.7M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+        </svg>
+        <div>
+            <p class="text-sm font-medium text-[var(--brand-orange)]">Cần xác nhận 3 mục</p>
+            <p class="text-xs text-slate-400">Các mục đánh dấu cần kiểm tra trước khi gửi.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Form -->
+<form asp-action="Edit" asp-controller="Expenses" method="post">
+    @Html.AntiForgeryToken()
+    <input asp-for="Id" type="hidden" />
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+        <!-- Left: Evidence list -->
+        <div class="lg:col-span-1 space-y-3">
+            <div class="flex items-center gap-2 p-3 border rounded-md border-slate-200">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 3vm12"/>
+                </svg>
+                <span>Chứng từ 1</span>
+            </div>
+            <div class="flex items-center gap-2 p-3 border rounded-md border-slate-200">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                </svg>
+                <span>Chứng từ 2</span>
+            </div>
+            <div class="flex items-center gap-2 p-3 border rounded-md border-slate-200">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
+                    <polyline points="12 3 12 12 21 21"/>
+                    <circle cx="3" cy="3" r="1"/>
+                </svg>
+                <span>Chứng từ 3</span>
+            </div>
+        </div>
+
+        <!-- Right: Confidence fields -->
+        <div class="lg:col-span-1 space-y-3">
+            <div>
+                <label class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Đơn vị bán hàng</label>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-slate-300">96%</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="shrink-0">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <input type="checkbox" id="confirmLowConf1" class="w-4 h-4 rounded border-slate-400 focus:ring-purple-500 data-[state=checked]:border-purple-500" />
+                <label for="confirmLowConf1" class="text-xs ml-2 text-slate-400">Xác nhận</label>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Ngày giao dịch</label>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-slate-300">94%</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="shrink-0">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <input type="checkbox" id="confirmLowConf2" class="w-4 h-4 rounded border-slate-400 focus:ring-purple-500 data-[state=checked]:border-purple-500" />
+                <label for="confirmLowConf2" class="text-xs ml-2 text-slate-400">Xác nhận</label>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Giờ giao dịch</label>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-slate-300">91%</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="shrink-0">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <input type="checkbox" id="confirmLowConf3" class="w-4 h-4 rounded border-slate-400 focus:ring-purple-500 data-[state=checked]:border-purple-500" />
+                <label for="confirmLowConf3" class="text-xs ml-2 text-slate-400">Xác nhận</label>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Tổng tiền</label>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-slate-300">93%</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="shrink-0">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <input type="checkbox" id="confirmLowConf4" class="w-4 h-4 rounded border-slate-400 focus:ring-purple-500 data-[state=checked]:border-purple-500" />
+                <label for="confirmLowConf4" class="text-xs ml-2 text-slate-400">Xác nhận</label>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Số hóa đơn</label>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-slate-300">78%</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="shrink-0">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <input type="checkbox" id="confirmLowConf5" class="w-4 h-4 rounded border-slate-400 focus:ring-purple-500 data-[state=checked]:border-purple-500" />
+                <label for="confirmLowConf5" class="text-xs ml-2 text-slate-400">Xác nhận</label>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Hạng mục gợi ý</label>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-slate-300">81%</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="shrink-0">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <input type="checkbox" id="confirmLowConf6" class="w-4 h-4 rounded border-slate-400 focus:ring-purple-500 data-[state=checked]:border-purple-500" />
+                <label for="confirmLowConf6" class="text-xs ml-2 text-slate-400">Xác nhận</label>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Nguồn tài trợ</label>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-slate-300">90%</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="shrink-0">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <input type="checkbox" id="confirmLowConf7" class="w-4 h-4 rounded border-slate-400 focus:ring-purple-500 data-[state=checked]:border-purple-500" />
+                <label for="confirmLowConf7" class="text-xs ml-2 text-slate-400">Xác nhận</label>
+            </div>
+        </div>
+
+        <!-- Form inputs -->
+        <div class="lg:col-span-1 space-y-3">
+            <div>
+                <label asp-for="ProjectId" class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Dự án</label>
+                <select asp-for="ProjectId" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(ViewData["Projects"] as IEnumerable<dynamic>, "Id", "Name"))" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                </select>
+                <span asp-validation-for="ProjectId" class="text-sm text-red-600"></span>
+            </div>
+
+            <div>
+                <label asp-for="Amount" class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Số tiền (VNĐ)</label>
+                <input asp-for="Amount" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500" type="number" step="0.01" />
+                <span asp-validation-for="Amount" class="text-sm text-red-600"></span>
+            </div>
+
+            <div>
+                <label asp-for="Currency" class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Tiền tệ</label>
+                <input asp-for="Currency" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500" />
+                <span asp-validation-for="Currency" class="text-sm text-red-600"></span>
+            </div>
+
+            <div>
+                <label asp-for="Description" class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Mô tả</label>
+                <textarea asp-for="Description" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-sm text-red-600"></span>
+            </div>
+
+            <div>
+                <label asp-for="Status" class="block text-sm font-medium text-[var(--brand-purple)] mb-1">Trạng thái</label>
+                <select asp-for="Status" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                    <option value="1">Đang chờ</option>
+                    <option value="2">Cần bổ sung</option>
+                    <option value="3">Đã ghi</option>
+                    <option value="4">Bị từ chối</option>
+                </select>
+                <span asp-validation-for="Status" class="text-sm text-red-600"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product details table -->
+    <div class="mt-4 space-y-2 col-span-3">
+        <h3 class="text-sm font-medium text-[var(--brand-purple)] mb-2">Chi tiết sản phẩm</h3>
+        <div class="grid grid-cols-3 gap-2">
+            <div class="p-2 border rounded border-slate-200">
+                <span class="text-xs text-slate-500">Sản phẩm</span>
+                <span class="text-sm font-medium">Dịch vụ tư vấn</span>
+            </div>
+            <div class="p-2 border rounded border-slate-200">
+                <span class="text-xs text-slate-500">SL</span>
+                <span class="text-sm font-medium">2</span>
+            </div>
+            <div class="p-2 border rounded border-slate-200">
+                <span class="text-xs text-slate-500">Thành tiền</span>
+                <span class="text-sm font-medium money">2.500.000 VNĐ</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Guard checks -->
+    <div class="mt-4 p-3 border rounded border-slate-200 col-span-3">
+        <h3 class="text-sm font-medium text-[var(--brand-purple)] mb-2">Kiểm tra trước khi gửi</h3>
+        <div class="grid grid-cols-3 gap-3">
+            <div class="flex items-start gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 text-purple-500">
+                    <path d="M9 18l6-6-6-6M8.995 12.998a7 7 0 0 1 4.995 12.495"/>
+                </svg>
+                <div>
+                    <p class="text-sm font-medium">Nghi trùng</p>
+                    <p class="text-xs text-slate-400">Kiểm tra trùng lặp dữ liệu</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 text-purple-500">
+                    <path d="M9 18l6-6-6-6M8.995 12.998a7 7 0 0 1 4.995 12.495"/>
+                </svg>
+                <div>
+                    <p class="text-sm font-medium">Ngân sách</p>
+                    <p class="text-xs text-slate-400">Xem xét ngân sách dự án</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 text-purple-500">
+                    <path d="M9 18l6-6-6-6M8.995 12.998a7 7 0 0 1 4.995 12.495"/>
+                </svg>
+                <div>
+                    <p class="text-sm font-medium">Hạng mục</p>
+                    <p class="text-xs text-slate-400">Phân loại đúng mục chi tiêu</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit area -->
+    <div class="mt-6 col-span-3">
+        <button type="submit" class="w-full bg-gradient-to-r from-[var(--brand-purple)] to-[var(--brand-purple-deep)] text-white font-medium py-3 px-4 rounded-md hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+            Gửi khoản chi
+        </button>
+        <a asp-action="Index" asp-controller="Expenses" class="mt-2 inline-flex items-center gap-2 text-[var(--brand-orange)] hover:text-[var(--brand-orange)] transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
+                <path d="M5 3h14M12 5l7 7-7 7"/>
+            </svg>
+            Đổi chứng từ
+        </a>
+    </div>
+</form>
+
+<!-- Validation -->
+<div class="mt-4">
+    <div asp-validation-summary="All" class="text-sm text-red-600 mb-3"></div>
+</div>

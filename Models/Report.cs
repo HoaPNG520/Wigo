@@ -19,8 +19,8 @@ public class Report
     [Required]
     public DateTime GeneratedDate { get; set; }
 
-    [ForeignKey("GeneratedByUserId")]
-    public string GeneratedByUserId { get; set; }
+    [ForeignKey("GeneratedByUser")]
+    public string? GeneratedByUserId { get; set; }
 
     [StringLength(500)]
     public string? FilePath { get; set; }

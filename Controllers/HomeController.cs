@@ -15,7 +15,16 @@ public class HomeController : Controller
 
     public IActionResult Index()
     {
-        return View();
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            if (User.IsInRole("FinanceLead") || User.IsInRole("Admin"))
+                return RedirectToAction("Index", "Expenses");
+            if (User.IsInRole("Member"))
+                return RedirectToAction("Submit", "Member");
+            if (User.IsInRole("Sponsor") || User.IsInRole("Public"))
+                return RedirectToAction("Portal", "Public");
+        }
+        return View(); // Landing page with role launcher
     }
 
     public IActionResult Privacy()

@@ -1,0 +1,281 @@
+@model Wigo.ViewModels.TrackingPortalViewModel
+
+@{
+    ViewData["Title"] = "Cổng truy cập công khai";
+    Layout = "_Layout";
+}
+
+<div class="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+    <div class="max-w-7xl w-full bg-white shadow-sm border border-slate-200 rounded-xl p-8">
+
+        <!-- Public Header -->
+        <header class="brand-gradient border-b border-white/10">
+            <div class="mx-auto max-w-7xl px-4 flex h-16 items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-[--brand-ink]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v4l10 17-10 12L21 12l-9-10-2 7L12 2z" />
+                    </svg>
+                    <span class="flex items-center gap-1 text-[11px] font-medium text-white/65">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#56b38f]" /> Cổng công khai
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        @if (Model.TokenFound)
+        {
+            <!-- Hero section -->
+            <section class="brand-gradient text-white py-12">
+                <div class="mx-auto max-w-7xl px-4">
+                    <div class="flex flex-col lg:flex-row justify-between gap-6 lg:items-end">
+                        <div>
+                            <span class="inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-medium bg-white/20 text-white">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                    <path d="M12 2L2 7l10 5 10-15-10-15z" />
+                                </svg>
+                                Đã xác nhận nội bộ bởi @Model.ProjectName
+                            </span>
+                            <h1 class="mt-4 text-3xl font-semibold tracking-[-0.045em] sm:text-5xl text-white">
+                                @Model.ProjectName
+                            </h1>
+                            <p class="mt-3 text-sm leading-6 text-white/65 max-w-2xl">
+                                Số liệu chỉ bao gồm các khoản đã được ban tổ chức ghi nhận.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="inline-flex items-center gap-1.5 rounded border border-white/25 bg-white/10 text-white hover:bg-white/15 transition-colors">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M8 16l4-5 4 5-4 5z" />
+                                </svg>
+                                Sao chép đường dẫn
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 rounded bg-brand-orange text-brand-ink hover:bg-brand-yellow hover:text-white transition-colors">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                                    <polyline points="17 8 12 3 7 8" />
+                                </svg>
+                                Tải báo cáo
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-5 text-xs text-white/55">
+                        <span class="flex items-center gap-2">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M8 12l4-4 4 4-4 4 1-7z" />
+                            </svg>
+                            @Model.ProjectName - @Model.ProjectDescription
+                        </span>
+                        <span class="flex items-center gap-2">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="15 3 21 8 12 18 3 8" />
+                            </svg>
+                            TP.HCM và Lâm Đồng
+                        </span>
+                        <span class="flex items-center gap-2">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 11a9 9 0 019 9" />
+                            </svg>
+                            Dữ liệu cập nhật 29/08/2026 · 10:12
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Metric cards -->
+            <div class="mx-auto max-w-7xl px-4 py-8">
+                <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="rounded-2xl border border-primary/10 bg-card p-4">
+                        <p class="text-[10px] font-bold tracking-[0.06em] text-purple-400 uppercase mb-2">Tiền vào đã ghi nhận</p>
+                        <p class="money text-[22px] font-semibold tracking-[-0.035em] text-[--brand-ink]">@String.Format("{0:N0} ₫", Model.ProjectBudget)</p>
+                        <p class="text-xs text-purple-300">Từ @Model.Expenses.Count nguồn tài trợ</p>
+                    </div>
+                    <div class="rounded-2xl border border-primary/10 bg-card p-4">
+                        <p class="text-[10px] font-bold tracking-[0.06em] text-purple-400 uppercase uppercase mb-2">Tiền ra đã ghi nhận</p>
+                        <p class="money text-[22px] font-semibold tracking-[-0.035em] text-[--brand-ink]">@String.Format("{0:N0} ₫", Model.Expenses.Sum(e => e.Amount))</p>
+                        <p class="text-xs text-purple-300">@Model.Expenses.Count giao dịch có bằng chứng</p>
+                    </div>
+                    <div class="rounded-2xl border border-primary/10 bg-card p-4">
+                        <p class="text-[10px] font-bold tracking-[0.06em] text-purple-400 uppercase uppercase mb-2">Số dư hiện tại</p>
+                        <p class="money text-[22px] font-semibold tracking-[-0.035em] text-[--brand-ink]">@String.Format("{0:N0} ₫", Model.ProjectBudget - Model.Expenses.Sum(e => e.Amount))</p>
+                        <p class="text-xs text-purple-300">@((Model.ProjectBudget - Model.Expenses.Sum(e => e.Amount)) / Model.ProjectBudget * 100)% tổng tiền vào</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Scope verification -->
+            <section class="mt-6 rounded-2xl border border-primary/10 bg-card p-4">
+                <svg class="mt-0.5 shrink-0 text-[--brand-purple] size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <path d="M12 2v4l2 8l2-8l-4 6-4-6l2-8z" />
+                </svg>
+                <div class="ml-3">
+                    <p class="text-xs font-semibold text-[--brand-purple] uppercase tracking-[0.05em]">Phạm vi xác minh</p>
+                    <p class="mt-1 text-[11px] leading-5 text-slate-400">
+                        WIGO công bố dữ liệu từ chứng từ đã được ban tổ chức kiểm tra nội bộ; hệ thống chưa xác nhận giao dịch trực tiếp với ngân hàng.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Chi theo hạng mục -->
+            <section class="mt-6">
+                <h2 class="text-xl font-semibold text-[--brand-ink] mb-4">Chi theo hạng mục</h2>
+                <p class="text-sm text-slate-500 mb-6">Không gồm các khoản đang chờ duyệt.</p>
+                <div class="space-y-3">
+                    @foreach (var exp in Model.Expenses.GroupBy(e => e.Description.Substring(0, Math.Min(20, e.Description.Length))))
+                    {
+                        var spent = exp.Sum(e => e.Amount);
+                        var total = Model.ProjectBudget;
+                        var percent = total > 0 ? Math.Round((spent / total) * 100) : 0;
+                        var width = percent > 100 ? 100 : percent;
+
+                        <div class="px-4 py-3 border-b border-slate-100 last:border-0">
+                            <div class="flex items-end justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-semibold text-[--brand-ink]">@exp.Key</p>
+                                    <p class="money text-lg font-semibold text-[--brand-ink]">@String.Format("{0:N0} ₫", spent)</p>
+                                </div>
+                                <p class="money text-lg font-semibold text-[--brand-ink]">@percent%</p>
+                            </div>
+                            <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                                <div class="h-full rounded-full bg-[--brand-orange]" style="width: @width%"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <!-- Dữ liệu công khai aside -->
+            <aside class="mt-6 rounded-lg border border-slate-200 bg-white p-4">
+                <div class="flex items-center gap-3">
+                    <svg class="grid h-8 w-8 place-items-center rounded-md bg-slate-100 text-[--brand-purple]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <path d="M12 2v4l2 8l2-8l-4 6-4-6l2-8z" />
+                    </svg>
+                    <h2 class="text-sm font-semibold text-[--brand-ink]">Dữ liệu công khai</h2>
+                </div>
+                <div class="mt-4 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <svg class="h-5 w-5 text-success-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-15-10-15z" />
+                        </svg>
+                        <span class="text-xs font-medium text-[--brand-purple]">Thu · Chi đã ghi nhận</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="h-5 w-5 text-success-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-15-10-15z" />
+                        </svg>
+                        <span class="text-xs font-medium text-[--brand-purple]">Chứng từ đã che dữ liệu nhạy cảm</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="h-5 w-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="2" y1="12" x2="22" y2="12" />
+                        </svg>
+                        <span class="text-xs font-medium text-slate-400">Không hiển thị ghi chú nội bộ</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="h-5 w-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14.7 6.3a1 1 0 0 1 1.4 0 1 1 0 0 1 .2 1.8 1 1 0 0 1-.2 1.8 1 1 0 0 1-1.4 0 1 1 0 0 1-.8-.8 1 1 0 0 1 0-1.6z" />
+                        </svg>
+                        <span class="text-xs font-medium text-slate-400">Có lịch sử thay đổi</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Sổ Thu · Chi công khai table -->
+            <section class="mt-10">
+                <h2 class="text-xl font-semibold text-[--brand-ink] mb-4">Sổ Thu · Chi công khai</h2>
+                <p class="text-sm text-slate-500">Chọn một giao dịch để xem chứng từ.</p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200">
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-[0.05em]">Ngày</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-[0.05em] text-right">Loại</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-[0.05em]">Nội dung</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-[0.05em]">Hạng mục</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-[0.05em] text-right">Số tiền</th>
+                                <th class="pb-2 text-xs font-semibold text-slate-500 uppercase tracking-[0.05em]">Bằng chứng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Expenses.Any())
+                            {
+                                @foreach (var exp in Model.Expenses)
+                                {
+                                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                                        <td class="py-3 text-xs text-slate-600">@exp.CreatedDateFormatted</td>
+                                        <td class="py-3 text-xs text-slate-600 text-right">
+                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium @(exp.Amount > 0 ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700")">
+                                                @(exp.Amount > 0 ? "Thu" : "Chi")
+                                            </span>
+                                        </td>
+                                        <td class="py-3 text-xs text-slate-600">@exp.Description</td>
+                                        <td class="py-3 text-xs text-slate-600">@(exp.Description.Length > 20 ? exp.Description.Substring(0, 20) + "..." : exp.Description)</td>
+                                        <td class="py-3 text-xs text-slate-600 text-right">@String.Format("{0:N0} ₫", exp.Amount)</td>
+                                        <td class="py-3 text-xs text-slate-500">Xem chứng từ</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td class="py-6 text-center text-slate-400" colspan="6">Không có chi phí nào.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Kết quả hoạt động -->
+            <section class="mt-10 rounded-lg border border-slate-200 bg-slate-50 p-6">
+                <h2 class="text-2xl font-semibold tracking-[-0.035em] text-[--brand-ink] mb-2">Kết quả hoạt động</h2>
+                <p class="text-sm leading-6 text-slate-400">Số liệu do ban tổ chức cập nhật.</p>
+                <div class="grid grid-cols-3 gap-3 mt-4">
+                    <div class="rounded-lg border border-slate-200 bg-white p-3 text-center">
+                        <svg class="mx-auto grid h-6 w-6 place-items-center rounded-md bg-slate-100 text-[--brand-purple] mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                        </svg>
+                        <p class="mt-2 text-xl font-semibold text-[--brand-ink]">120</p>
+                        <p class="text-[10px] text-slate-400">Phần quà</p>
+                    </div>
+                    <div class="rounded-lg border border-slate-200 bg-white p-3 text-center">
+                        <svg class="mx-auto grid h-6 w-6 place-items-center rounded-md bg-slate-100 text-[--brand-purple] mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                        </svg>
+                        <p class="mt-2 text-xl font-semibold text-[--brand-ink]">1</p>
+                        <p class="text-[10px] text-slate-400">Đêm hội</p>
+                    </div>
+                    <div class="rounded-lg border border-slate-200 bg-white p-3 text-center">
+                        <svg class="mx-auto grid h-6 w-6 place-items-center rounded-md bg-slate-100 text-[--brand-purple] mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                        </svg>
+                        <p class="mt-2 text-xl font-semibold text-[--brand-ink]">3</p>
+                        <p class="text-[10px] text-slate-400">Điểm trường</p>
+                    </div>
+                </div>
+            </section>
+        }
+        else
+        {
+            <!-- Token input form -->
+            <form asp-action="Track" asp-controller="Public" method="post" class="space-y-4">
+                @Html.AntiForgeryToken()
+                <div>
+                    <label asp-for="Token" class="block text-sm font-medium text-slate-700 mb-1">Mã theo dõi</label>
+                    <input asp-for="Token" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500" placeholder="Nhập mã theo dõi..." />
+                    <span asp-validation-for="Token" class="text-sm text-red-600"></span>
+                </div>
+                <button type="submit" class="w-full bg-purple-600 text-white font-medium py-2 px-4 rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                    Xem chi phí
+                </button>
+            </form>
+        }
+
+        <div class="mt-6 text-center">
+            <a asp-action="Index" asp-controller="Home" class="text-sm text-purple-600 hover:text-purple-700">
+                ← Về trang chủ
+            </a>
+        </div>
+    </div>
+</div>

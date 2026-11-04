@@ -278,7 +278,6 @@ namespace Wigo.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("GeneratedByUserId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime>("GeneratedDate")
@@ -509,8 +508,7 @@ namespace Wigo.Migrations
                     b.HasOne("Wigo.Models.User", "GeneratedByUser")
                         .WithMany()
                         .HasForeignKey("GeneratedByUserId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("GeneratedByUser");
                 });

@@ -1,8 +1,126 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Trang chủ";
+    Layout = "_Layout";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<header class="border-b border-[#e5dcef] bg-[#fff7e8] py-4 px-6">
+    <div class="flex items-center justify-between max-w-7xl mx-auto">
+        <div class="flex items-center gap-3">
+            <span class="text-[2d2540] text-xl font-bold">WIGO</span>
+            <span class="text-[5b2daa] text-sm uppercase tracking-wider">WHERE IT GOES</span>
+            <span class="text-[2d2540] font-medium">Rõ chữ tin, trọn chữ tín</span>
+        </div>
+        <a asp-action="Login" asp-controller="Account" class="inline-flex items-center gap-2 rounded-full border border-[#e5dcef] px-4 py-2 text-[2d2540] font-medium hover:border-[#5b2daa] hover:text-[#5b2daa] transition-colors">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+            </svg>
+            Đăng nhập quản lý
+        </a>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto py-12">
+    <div class="grid gap-8 md:grid-cols-2 md:grid-cols-[1fr_300px] items-start">
+        <!-- Hero Section -->
+        <div class="xl:col-span-1">
+            <p class="text-[5b2daa] uppercase tracking-wider text-sm mb-4 eyebrow">Quản lý tài trợ cộng đồng</p>
+            <h1 class="text-4xl md:text-5xl font-bold mb-6 gradient-text">
+                Rõ chữ tin, Trọn chữ tín
+            </h1>
+            <p class="text-[2d2540] text-lg mb-8 leading-relaxed">
+                Hệ thống quản lý tài trợ và chi phí dự án, giúp theo dõi minh bạch mọi giao dịch tài chính.
+            </p>
+            <div class="flex gap-3">
+                <a asp-action="Login" asp-controller="Account" class="inline-flex items-center gap-2 rounded-full border border-[#5b2daa]/20 bg-[#f3eeff]/45 px-5 py-2.5 text-[2d2540] font-medium hover:bg-[#f3eeff]/60 transition-colors primary-btn">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    Đăng nhập quản lý
+                </a>
+                <a asp-action="Index" asp-controller="Home" class="inline-flex items-center gap-2 rounded-full border border-[#5b2daa]/9 bg-white px-5 py-2.5 text-[5b2daa] font-medium hover:border-[#5b2daa]/20 hover:text-[#5b2daa] transition-colors outline-btn">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    Nộp giao dịch
+                </a>
+            </div>
+        </div>
+
+        <!-- Right Panel: Brand header + Role Cards + Info Box -->
+        <div class="space-y-6">
+            <!-- WIGO Brand Header -->
+            <div class="border-b border-[#e5dcef] pb-6">
+                <h2 class="text-[2d2540] text-xl font-bold">Wigo</h2>
+                <p class="text-[5b2daa] text-sm uppercase tracking-wider mt-1 eyebrow">WHERE IT GOES</p>
+            </div>
+
+            <!-- Role Cards -->
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Featured Card (FinanceLead) -->
+                <div class="rounded-xl border border-[#5b2daa]/20 bg-[#f3eeff]/45 p-6">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-4 flex-shrink-0">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10l 8-4m-8 4v10h8V7z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-[2d2540] font-medium mb-2">Người phụ trách tài chính</h3>
+                    <p class="text-[2d2540] text-sm leading-relaxed">Duyệt Thu · Chi, quản lý ngân sách và báo cáo.</p>
+                    <a asp-action="Login" asp-controller="Account" class="mt-4 inline-flex items-center gap-2 rounded-full border border-[#5b2daa]/20 bg-[#f3eeff]/45 px-4 py-2 text-[2d2540] font-medium hover:bg-[#f3eeff]/60 transition-colors">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+                        </svg>
+                        Đăng nhập quản lý
+                    </a>
+                </div>
+
+                <!-- Member Card -->
+                <div class="rounded-lg border border-[#5b2daa]/9 bg-white hover:border-[#5b2daa]/20 transition-colors p-6 outline-btn">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-4 flex-shrink-0">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m2 0H19m-2-8v2m2 0v-2m7-2l-2.3-2.3m-2.1 5.7L3.9 12m5.7-2.1L12 3.9m2.1 5.7l2.3-2.3"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-[2d2540] font-medium mb-2">Thành viên dự án</h3>
+                    <p class="text-[2d2540] text-sm leading-relaxed">Nộp chứng từ và theo dõi trạng thái xử lý.</p>
+                    <a asp-action="Index" asp-controller="Home" class="mt-4 inline-flex items-center gap-2 rounded-full border border-[#5b2daa]/9 bg-white px-4 py-2 text-[5b2daa] font-medium hover:border-[#5b2daa]/20 hover:text-[#5b2daa] transition-colors">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        Nộp giao dịch
+                    </a>
+                </div>
+
+                <!-- Sponsor Card -->
+                <div class="rounded-lg border border-[#5b2daa]/9 bg-white hover:border-[#5b2daa]/20 transition-colors p-6 outline-btn">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-4 flex-shrink-0">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10L7 7m3 3L13 13m5 0H6m0 0a2 2 0 012 2v6a2 2 0 01-2 2h-6a2 2 0 01-2-2v-6a2 2 0 012-2m10 0a2 2 0 012 2v6a2 2 0 01-2 2h-6a2 2 0 012-2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-[2d2540] font-medium mb-2">Nhà tài trợ</h3>
+                    <p class="text-[2d2540] text-sm leading-relaxed">Xem số liệu đã duyệt và chứng từ công khai.</p>
+                    <a asp-action="Portal" asp-controller="Public" class="mt-4 inline-flex items-center gap-2 rounded-full border border-[#5b2daa]/9 bg-white px-4 py-2 text-[5b2daa] font-medium hover:border-[#5b2daa]/20 hover:text-[#5b2daa] transition-colors">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        Xem Cổng minh bạch
+                    </a>
+                </div>
+            </div>
+
+            <!-- Info Box -->
+            <div class="rounded-lg border border-[#e5dcef] bg-[#fff7e8] p-6">
+                <p class="text-[2d2540] text-sm">Số liệu công khai chỉ gồm các khoản đã được ghi nhận.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<style>
+    .gradient-text {
+        background: linear-gradient(to right, #7145e7, #c16eaa, #f0804f);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+</style>

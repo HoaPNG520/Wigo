@@ -189,7 +189,7 @@ namespace Wigo.Migrations
                     Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Format = table.Column<int>(type: "int", nullable: false),
                     GeneratedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    GeneratedByUserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    GeneratedByUserId = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     FilePath = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     Parameters = table.Column<string>(type: "nvarchar(MAX)", nullable: false)
                 },
@@ -271,17 +271,17 @@ namespace Wigo.Migrations
             migrationBuilder.InsertData(
                 table: "Projects",
                 columns: new[] { "Id", "Budget", "CreatedByUserId", "CreatedDate", "Description", "Name", "Status" },
-                values: new object[] { 1, 50000000m, null, new DateTime(2026, 11, 4, 7, 55, 38, 141, DateTimeKind.Utc).AddTicks(1019), null, "ttce-2026 – Trung thu cho em 2026", 1 });
+                values: new object[] { 1, 50000000m, null, new DateTime(2026, 11, 4, 12, 0, 0, 0, DateTimeKind.Utc), null, "ttce-2026 – Trung thu cho em 2026", 1 });
 
             migrationBuilder.InsertData(
                 table: "Expenses",
                 columns: new[] { "Id", "Amount", "CreatedByUserId", "CreatedDate", "Currency", "Description", "OcrData", "ProjectId", "ReceiptUrl", "Status" },
-                values: new object[] { 1, 125000m, null, new DateTime(2026, 11, 4, 7, 55, 38, 141, DateTimeKind.Utc).AddTicks(1019), "VNĐ", "Sample pending expense", null, 1, null, 1 });
+                values: new object[] { 1, 125000m, null, new DateTime(2026, 11, 4, 12, 0, 0, 0, DateTimeKind.Utc), "VNĐ", "Sample pending expense", null, 1, null, 1 });
 
             migrationBuilder.InsertData(
                 table: "TrackingTokens",
                 columns: new[] { "Id", "ExpenseId", "ExpiresAt", "IpAddress", "Token", "UsedAt", "UserAgent", "UserId" },
-                values: new object[] { 1, 1, new DateTime(2026, 11, 5, 7, 55, 38, 141, DateTimeKind.Utc).AddTicks(1019), null, "tk_7R2K9M", null, null, null });
+                values: new object[] { 1, 1, new DateTime(2026, 11, 5, 12, 0, 0, 0, DateTimeKind.Utc), null, "tk_7R2K9M", null, null, null });
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",

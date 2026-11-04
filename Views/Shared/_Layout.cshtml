@@ -1,50 +1,150 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Wigo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Wigo.styles.css" asp-append-version="true" />
+    <style>
+        :root {
+            --brand-purple: #5b2daa;
+            --brand-purple-deep: #25134e;
+            --brand-indigo: #6d45d8;
+            --brand-ink: #2d2540;
+            --brand-orange: #f5a623;
+            --brand-cream: #fff7e8;
+            --background: #f8f5ff;
+            --radius: 0.875rem;
+        }
+
+        .brand-gradient {
+            background: linear-gradient(135deg, var(--brand-purple), var(--brand-purple-deep));
+        }
+
+        .soft-card {
+            background-color: var(--brand-cream);
+            border-radius: var(--radius);
+        }
+
+        .lift-card {
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .eyebrow {
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--brand-purple);
+        }
+
+        .money {
+            color: var(--brand-indigo);
+            font-weight: 600;
+        }
+
+        .text-balance {
+            text-wrap: balance;
+        }
+
+        .nav-tab {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-tab.active {
+            color: var(--brand-purple);
+        }
+
+        .nav-tab.active::after {
+            content: "";
+            position: absolute;
+            bottom: -0.25rem;
+            left: 0;
+            right: 0;
+            height: 0.5rem;
+            border-radius: 0.5rem;
+            background: linear-gradient(135deg, var(--brand-purple), var(--brand-indigo));
+        }
+
+        .nav-tab:hover:not(.active) {
+            color: var(--brand-purple);
+        }
+    </style>
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Wigo</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+<body class="min-h-screen bg-[#f8f5ff] font-sans antialiased text-[#2d2540]">
+    @if(User.Identity.IsAuthenticated)
+    {
+        <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-purple-100 bg-white/80 px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-3">
+                <div class="brand-gradient flex h-9 w-9 rounded-xl flex-shrink-0 flex items-center justify-center">
+                    <span class="text-xs font-bold text-white">WIGO</span>
+                </div>
+                <div class="hidden sm:block">
+                    <p class="text-[10px] font-semibold tracking-[0.08em] uppercase text-purple-600">WHERE IT GOES</p>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Wigo - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <nav class="flex items-center gap-2">
+                <div class="relative">
+                    <button class="nav-tab @(ViewContext.RouteData.Values["controller"]?.ToString() == "Projects" ? "active" : "")">
+                        <span class="inline-flex h-4 w-4 rounded-md items-center justify-center">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2h-2m2 4H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2-6h10a2 2 0 002-2v-6a2 2 0 00-2-2h-2m6-4a2 2 0 100-4 2 2 0 000 4z"></path></svg>
+                        </span>
+                        Tổng quan
+                    </button>
+                </div>
+                <div class="relative">
+                    <button class="nav-tab @(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "active" : "")">
+                        <span class="inline-flex h-4 w-4 rounded-md items-center justify-center">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13.094a2 2 0 002 1.998h2.905a2 2 0 001.805-1.724l-2.86-5.333a2 2 0 00-1.805-1.725V6.253"></path></svg>
+                        </span>
+                        Giao dịch
+                    </button>
+                </div>
+                <div class="relative">
+                    <button class="nav-tab @(ViewContext.RouteData.Values["controller"]?.ToString() == "Public" ? "active" : "")">
+                        <span class="inline-flex h-4 w-4 rounded-md items-center justify-center">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        </span>
+                        Cổng công khai
+                    </button>
+                </div>
+            </nav>
+        </header>
+    }
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        @RenderBody()
+    </main>
+
+    @if(User.Identity.IsAuthenticated)
+    {
+        <div class="ml-4">
+            <form action="/Account/Logout" method="post" class="inline">
+                <button type="submit" class="rounded-md px-3 py-1.5 text-sm font-medium text-purple-600 hover:bg-purple-100 hover:text-purple-800">
+                    Đăng xuất
+                </button>
+            </form>
+            <span class="ml-4 text-sm text-purple-500 hover:underline">
+                Hồ sơ
+            </span>
         </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    }
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
