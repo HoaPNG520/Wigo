@@ -62,11 +62,11 @@ public class AccountController : Controller
     return View(model);
 }
 
-    [HttpGet]
+    [Route("Account/Logout")]
     public async Task<IActionResult> Logout()
     {
         await _signInManager.SignOutAsync();
-        return RedirectToAction(nameof(Login));
+        return RedirectToAction("Index", "Home");
     }
 
     [HttpGet]
