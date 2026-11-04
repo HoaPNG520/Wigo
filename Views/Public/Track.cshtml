@@ -78,7 +78,7 @@
                         <div class="space-y-3">
                             <div class="public-line">
                                 <span class="text-xs font-semibold uppercase text-slate-500">Loại giao dịch</span>
-                                <span class="font-bold text-slate-900">@exp.Description</span>
+<span class="font-bold text-slate-900">@exp?.Description</span>
                             </div>
                             <div class="public-line">
                                 <span class="text-xs font-semibold uppercase text-slate-500">Đơn vị liên quan</span>
@@ -86,15 +86,15 @@
                             </div>
                             <div class="public-line">
                                 <span class="text-xs font-semibold uppercase text-slate-500">Ngày/giờ</span>
-                                <span class="font-bold text-slate-900">@exp.CreatedDateFormatted</span>
+                                <span class="font-bold text-slate-900">@exp?.CreatedDateFormatted</span>
                             </div>
                             <div class="public-line">
                                 <span class="text-xs font-semibold uppercase text-slate-500">Hạng mục</span>
-                                <span class="font-bold text-slate-900">@exp.StatusLabel</span>
+                                <span class="font-bold text-slate-900">@exp?.StatusLabel</span>
                             </div>
                             <div class="public-line">
                                 <span class="text-xs font-semibold uppercase text-slate-500">Nguồn</span>
-                                <span class="font-bold text-slate-900">@(string.IsNullOrEmpty(exp.Currency) ? "VNĐ" : exp.Currency)</span>
+                                <span class="font-bold text-slate-900">@(string.IsNullOrEmpty(exp?.Currency) ? "VNĐ" : exp?.Currency)</span>
                             </div>
                         </div>
                     }
@@ -120,12 +120,12 @@
 
                     <div class="public-line">
                         <span class="text-xs font-semibold uppercase text-slate-500">Số tiền</span>
-                        <span class="font-bold text-slate-900 text-right">@String.Format("{0:N0} ₫", exp.Amount)</span>
+                        <span class="font-bold text-slate-900 text-right">@String.Format("{0:N0} ₫", exp?.Amount)</span>
                     </div>
 
                     <div>
                         <span class="text-xs font-semibold uppercase text-slate-500">Dự án</span>
-                        <span class="font-bold text-slate-900">@exp.Description</span>
+                        <span class="font-bold text-slate-900">@exp?.Description</span>
                     </div>
                 </aside>
             </div>
