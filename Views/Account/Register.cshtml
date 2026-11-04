@@ -5,11 +5,8 @@
 
 <div class="min-h-[calc(100vh-108px)] flex items-center justify-center p-4 py-12">
     <div class="w-full max-w-[480px] bg-white rounded-3xl shadow-card p-8 border border-primary/10 relative z-10">
-        <div
-            class="mx-auto w-12 h-12 bg-gradient-to-br from-[#c16eaa] to-[#7145e7] rounded-full flex items-center justify-center text-white mb-6 shadow-md">
-            <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="24" height="24"
-                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                 stroke-linejoin="round" class="w-6 h-6">
+        <div class="mx-auto w-12 h-12 bg-gradient-to-br from-[#c16eaa] to-[#7145e7] rounded-full flex items-center justify-center text-white mb-6 shadow-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                 <circle cx="9" cy="7" r="4"></circle>
                 <line x1="19" y1="8" x2="19" y2="14"></line>
@@ -21,90 +18,89 @@
         
         <form asp-action="Register" method="post" class="space-y-4">
             <div asp-validation-summary="ModelOnly" class="text-red-500 text-sm text-center"></div>
+            
             <div>
-                <label asp-for="Email" class="block text-xs font-semibold text-brand-ink mb-1.5 ml-1">Email</label>
+                <label asp-for="Name" class="flex items-center gap-2 text-sm leading-none font-medium select-none">Tên của bạn</label>
                 <div class="relative">
-                    <div
-                        class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-foreground">
-                        <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="h-5 w-5"
-                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                             stroke-linecap="round" stroke-linejoin="round">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <line x1="23" y1="8" x2="19" y2="14"></line>
+                            <line x1="16" y1="13" x2="21" y2="13"></line>
+                        </svg>
+                    </div>
+                    <input asp-for="Name" class="w-full pl-10 pr-4 py-2.5 bg-[#fbf9ff] border border-primary/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Nhập tên của bạn" />
+                </div>
+                <span asp-validation-for="Name" class="text-red-500 text-xs mt-1 block"></span>
+            </div>
+            
+            <div>
+                <label asp-for="Email" class="flex items-center gap-2 text-sm leading-none font-medium select-none">Email</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="20" height="16" x="2" y="4" rx="2"></rect>
                             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
                         </svg>
                     </div>
-                    <input asp-for="Email"
-                           class="w-full pl-10 pr-4 py-2.5 bg-[#fbf9ff] border border-primary/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                           placeholder="name@example.com" />
+                    <input asp-for="Email" class="w-full pl-10 pr-4 py-2.5 bg-[#fbf9ff] border border-primary/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="name@example.com" />
                 </div>
-                <span asp-validation-for="Email" class="text-red-500 text-xs mt-1 ml-1 block"></span>
+                <span asp-validation-for="Email" class="text-red-500 text-xs mt-1 block"></span>
             </div>
             
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label asp-for="Password" class="block text-xs font-semibold text-brand-ink mb-1.5 ml-1">Mật
-                        khẩu</label>
-                        <div class="relative">
-                            <div
-                                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-foreground">
-                                <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="h-5 w-5"
-                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                     stroke-linecap="round" stroke-linejoin="round">
-                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                </svg>
-                            </div>
-                            <input asp-for="Password" type="password"
-                                   class="w-full pl-10 pr-4 py-2.5 bg-[#fbf9ff] border border-primary/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                                   placeholder="••••••••" />
+                    <label asp-for="Password" class="flex items-center gap-2 text-sm leading-none font-medium select-none">Mật khẩu</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
                         </div>
-                        <span asp-validation-for="Password" class="text-red-500 text-xs mt-1 ml-1 block"></span>
+                        <input asp-for="Password" type="password" class="w-full pl-10 pr-4 py-2.5 bg-[#fbf9ff] border border-primary/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="••••••••" />
                     </div>
-                    <div>
-                        <label asp-for="ConfirmPassword" class="block text-xs font-semibold text-brand-ink mb-1.5 ml-1">Xác
-                            nhận</label>
-                            <div class="relative">
-                                <div
-                                    class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-foreground">
-                                    <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="h-5 w-5"
-                                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                         stroke-linecap="round" stroke-linejoin="round">
-                                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
-                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                    </svg>
-                                </div>
-                                <input asp-for="ConfirmPassword" type="password"
-                                       class="w-full pl-10 pr-4 py-2.5 bg-[#fbf9ff] border border-primary/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                                       placeholder="••••••••" />
-                            </div>
-                            <span asp-validation-for="ConfirmPassword" class="text-red-500 text-xs mt-1 ml-1 block"></span>
+                    <span asp-validation-for="Password" class="text-red-500 text-xs mt-1 block"></span>
+                </div>
+                <div>
+                    <label asp-for="ConfirmPassword" class="flex items-center gap-2 text-sm leading-none font-medium select-none">Xác nhận mật khẩu</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
                         </div>
+                        <input asp-for="ConfirmPassword" type="password" class="w-full pl-10 pr-4 py-2.5 bg-[#fbf9ff] border border-primary/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="••••••••" />
                     </div>
-
-                    <div>
-                        <label asp-for="Role" class="block text-xs font-semibold text-brand-ink mb-1.5 ml-1">Vai trò</label>
-                        <select asp-for="Role"
-                                class="w-full px-4 py-2.5 bg-[#fbf9ff] border border-primary/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer">
-                            <option value="FinanceLead">Người phụ trách tài chính</option>
-                            <option value="Member">Thành viên dự án</option>
-                            <option value="Sponsor">Nhà tài trợ</option>
-                        </select>
-                    </div>
-            
-                    <button type="submit"
-                            class="w-full h-11 bg-gradient-to-r from-[#c16eaa] to-[#7145e7] hover:opacity-90 text-white font-semibold rounded-full shadow-lift transition-all mt-4 flex items-center justify-center gap-2">
-                        <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="18" height="18"
-                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                             stroke-linejoin="round">
-                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                        Tạo tài khoản
-                    </button>
-                </form>
-        
-                <p class="text-center text-xs text-muted-foreground mt-6">
-                    Đã có tài khoản? <a asp-action="Login" class="text-primary font-bold hover:underline">Quay lại đăng nhập</a>
-                </p>
+                    <span asp-validation-for="ConfirmPassword" class="text-red-500 text-xs mt-1 block"></span>
+                </div>
             </div>
-        </div>
+            
+            <div>
+                <label asp-for="Role" class="flex items-center gap-2 text-sm leading-none font-medium select-none">Vai trò</label>
+                <select asp-for="Role"
+                        class="w-full px-4 py-2.5 bg-[#fbf9ff] border border-primary/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer">
+                    <option value="FinanceLead">Người phụ trách tài chính</option>
+                    <option value="Member">Thành viên dự án</option>
+                    <option value="Sponsor">Nhà tài trợ</option>
+                </select>
+                <span asp-validation-for="Role" class="text-red-500 text-xs mt-1 block"></span>
+            </div>
+            
+            <button type="submit"
+                    class="w-full h-11 bg-gradient-to-r from-[#c16eaa] to-[#7145e7] hover:opacity-90 text-white font-semibold rounded-full shadow-lift transition-all flex items-center justify-center gap-2 mt-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                Tạo tài khoản
+            </button>
+            
+            <p class="text-center text-xs text-muted-foreground mt-6">
+                Đã có tài khoản? <a asp-action="Login" class="text-primary font-bold hover:underline">Quay lại đăng nhập</a>
+            </p>
+        </form>
+    </div>
+</div>
