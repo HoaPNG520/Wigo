@@ -5,53 +5,75 @@
     Layout = "_Layout";
 }
 
-<div class="max-w-4xl mx-auto p-4">
-    <div class="flex justify-between items-start mb-6">
-        <div>
-            <h1 class="text-2xl font-bold text-purple-800">Chi tiết dự án</h1>
-            <p class="text-slate-600">@Model.Name</p>
+<div class="space-y-6">
+
+    <!-- PageHeading -->
+    <div class="flex flex-col justify-between gap-5 border-b border-primary/10 pb-6 lg:flex-row lg:items-end">
+        <div class="max-w-3xl">
+            <p class="eyebrow mb-2 text-primary">@Model.StatusLabel</p>
+            <h1 class="text-balance text-[28px] leading-tight font-semibold tracking-[-0.045em] text-brand-ink sm:text-[34px]">@Model.Name</h1>
+            <p class="mt-2 max-w-2xl text-[13px] leading-5 text-muted-foreground">@Model.Description · @Model.CreatedDateFormatted</p>
         </div>
-        <div class="flex items-center gap-2">
-            <a asp-action="Index" asp-controller="Projects" class="bg-purple-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-purple-600">
-                Về danh sách
-            </a>
-            <a asp-action="Edit" asp-controller="Projects" class="text-purple-600 text-sm hover:text-purple-800">
+        <div class="flex shrink-0 flex-wrap gap-2">
+            <a asp-action="Edit" asp-controller="Projects" asp-route-id="@Model.Id" class="border-2 border-brand-indigo/20 bg-card/80 hover:border-brand-indigo/35 hover:bg-brand-purple-deep text-brand-ink hover:text-brand-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo/20 hover:-translate-y-0.5 py-2 px-4 rounded text-sm font-medium">
                 Sửa thông tin
             </a>
-        </div>
-    </div>
-
-    <!-- Project status and actions -->
-    <div class="mb-4">
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium @(Model.Status == ProjectStatus.Active ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-700")">
-            @(Model.Status == ProjectStatus.Active ? "Đang hoạt động" : "Đã lưu trữ")
-        </span>
-        <span class="text-slate-500 text-sm">·</span>
-        <span class="text-slate-500 text-sm">@Model.StatusLabel</span>
-
-        <div class="flex gap-2 mt-3">
-            <a asp-action="Expenses" asp-controller="Projects" class="bg-purple-50 text-purple-600 px-3 py-1 rounded-md text-xs font-medium hover:bg-purple-100">
-                <svg width="16" height="16" class="w-4 h-4 inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0-4h-12m0 0l4 4m-4-4l4-4" />
-                </svg>
-                Xem hàng chờ
+            <a asp-action="Index" asp-controller="Expenses" asp-route-projectId="@Model.Id" class="bg-brand-indigo text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-brand-purple-deep hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgb(55_27_92/24%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo/20">
+                <ReceiptText /> Xem hàng chờ
             </a>
+            <div class="relative"><a asp-action="Details" asp-controller="Projects" class="border-2 border-brand-indigo/20 bg-card/80 hover:border-brand-indigo/35 hover:bg-brand-purple-deep text-brand-ink hover:text-brand-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo/20 hover:-translate-y-0.5 py-2 px-4 rounded text-sm font-medium"><span class="size-7 rounded-[min(var(--radius-md),12px)]" aria-hidden="true">⋯</span><span class="sr-only">Thao tác</span></a>...</div>
         </div>
     </div>
+
+    <!-- Archived banner -->
+    @if (Model.Status == Wigo.Models.Enums.ProjectStatus.Closed)
+    {
+        <div class="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-primary/12 bg-secondary/45 p-4 sm:flex-row sm:items-center">
+            <div>
+                <p class="text-sm font-semibold text-brand-ink">Số liệu đã được chốt</p>
+                <p class="mt-1 text-xs text-muted-foreground">Không nhận giao dịch mới. Báo cáo và cổng công khai vẫn hoạt động.</p>
+            </div>
+            <form asp-action="UpdateStatus" asp-controller="Projects" asp-route-id="@Model.Id" asp-route-status="1" method="POST">
+                <button type="submit" class="border-2 border-brand-indigo/20 bg-card/80 hover:border-brand-indigo/35 hover:bg-brand-purple-deep text-brand-ink hover:text-brand-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo/20 hover:-translate-y-0.5 py-2 px-4 rounded text-sm font-medium">
+                    Mở lại dự án
+                </button>
+            </form>
+        </div>
+    }
 
     <!-- Metric cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-6">
-            <p class="text-sm font-medium text-slate-500">Tổng ngân sách</p>
-            <p class="text-2xl font-bold brand-gradient">@String.Format("{0:N0} ₫", Model.Budget)</p>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div>
+            <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
+                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-purple" />
+                <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Tổng ngân sách</p>
+                <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@String.Format("{0:N0} ₫", Model.Budget)</p>
+                <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">2 nguồn tài trợ</p>
+            </article>
         </div>
-        <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-6">
-            <p class="text-sm font-medium text-slate-500">Đã chi được duyệt</p>
-            <p class="text-2xl font-bold text-slate-900">@String.Format("{0:N0} ₫", Model.UsedBudget)</p>
+        <div>
+            <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
+                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-success" />
+                <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Đã chi được duyệt</p>
+                <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@String.Format("{0:N0} ₫", Model.UsedBudget)</p>
+                <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@Model.Expenses.Count khoản đã ghi nhận</p>
+            </article>
         </div>
-        <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-6">
-            <p class="text-sm font-medium text-slate-500">Ngân sách còn lại</p>
-            <p class="text-2xl font-bold text-slate-900">@String.Format("{0:N0} ₫", Model.RemainingBudget)</p>
+        <div>
+            <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
+                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full" />
+                <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Ngân sách còn lại</p>
+                <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@String.Format("{0:N0} ₫", Model.RemainingBudget)</p>
+                <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@(Model.Budget > 0 ? Math.Round(Model.RemainingBudget / Model.Budget * 100) + "% tổng quỹ" : "0% tổng quỹ")</p>
+            </article>
+        </div>
+        <div>
+            <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
+                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-orange" />
+                <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Chờ quyết định</p>
+                <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@Model.Expenses.Count(e => e.StatusLabel == "Chờ duyệt")</p>
+                <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">Cần bạn kiểm tra</p>
+            </article>
         </div>
     </div>
 
@@ -61,39 +83,72 @@
             <span class="text-sm font-medium text-slate-700">Tiến độ sử dụng ngân sách</span>
             <span class="text-sm font-medium text-slate-900">@Model.ProgressPercent:F1%</span>
         </div>
-        <div class="w-full bg-slate-200 rounded-full h-2.5">
-            <div class="bg-brand-gradient h-2.5 rounded-full" style="width:@Model.ProgressPercent%"></div>
+        <div class="h-2 overflow-hidden rounded-full bg-muted">
+            <div class="h-full rounded-full transition-all duration-500" style="width:@Model.ProgressPercent%; background:bg-brand-indigo" />
         </div>
     </div>
 
     <!-- Tracking token section -->
     @if (Model.HasTrackingToken)
     {
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8">
+        <div class="rounded-2xl border border-primary/10 bg-card p-5 shadow-[0_14px_36px_rgb(55_27_92/6%)]">
             <div class="flex items-center mb-3">
-                <svg width="20" height="20" style="width:20px; height:20px;" class="w-5 h-5 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg width="20" height="20" class="w-5 h-5 text-brand-indigo mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <h3 class="text-sm font-semibold text-blue-900">Mã theo dõi</h3>
+                <h3 class="text-sm font-semibold text-brand-ink">Mã theo dõi</h3>
             </div>
-            <div class="font-mono text-lg font-bold text-blue-800 bg-blue-100 px-4 py-2 rounded-md inline-block">
-                @Model.TrackingToken
-            </div>
-            <p class="text-sm text-blue-600 mt-2">Chia sẻ mã này với nhà tài trợ để họ truy cập cổng công khai.</p>
+            <div class="font-mono text-lg font-bold text-brand-ink bg-brand-cream px-4 py-2 rounded-md inline-block">@Model.TrackingToken</div>
+            <p class="text-sm text-brand-600 mt-2">Chia sẻ mã này với nhà tài trợ để họ truy cập cổng công khai.</p>
         </div>
     }
-</div>
 
-<!-- Inline SVG definitions -->
-<div style="display:none;">
-    <svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0-4h-12m0 0l4 4m-4-4l4-4" />
-    </svg>
-    <svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10" />
-        <polyline points="12 6 12 12 15 15" />
-    </svg>
-    <svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
+    <!-- SectionHeading "Chi theo hạng mục" -->
+    <div class="flex items-end justify-between gap-4">
+        <div>
+            <h2 class="text-[18px] font-semibold tracking-[-0.03em] text-brand-ink">Chi theo hạng mục</h2>
+        </div>
+        <a asp-action="Index" asp-controller="Expenses" asp-route-projectId="@Model.Id" class="border-2 border-brand-indigo/20 bg-card/80 hover:border-brand-indigo/35 hover:bg-brand-purple-deep text-brand-ink hover:text-brand-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo/20 hover:-translate-y-0.5 py-2 px-4 rounded text-sm font-medium">Chi tiết <span class="size-7 rounded-[min(var(--radius-md),12px)]" aria-hidden="true">→</span></a>
+    </div>
+
+    <!-- Expenses list -->
+    <div class="mt-6">
+        @if (Model.Expenses.Any())
+        {
+            <div class="relative w-full overflow-x-auto">
+                <table class="w-full caption-bottom text-sm">
+                    <thead>
+                        <tr class="border-b">
+                            <th class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground">Hạng mục</th>
+                            <th class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground">Số tiền</th>
+                            <th class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground">Trạng thái</th>
+                            <th class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground">Ngày tạo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var expense in Model.Expenses)
+                        {
+                            <tr class="border-b transition-colors hover:bg-muted/50">
+                                <td class="p-2 align-middle whitespace-nowrap">
+                                    <a asp-action="Details" asp-controller="Expenses" asp-route-id="@expense.Id">@expense.Description</a>
+                                </td>
+                                <td class="p-2 align-middle whitespace-nowrap">@String.Format("{0:N0} ₫", expense.Amount)</td>
+                                <td class="p-2 align-middle whitespace-nowrap">
+                                    <span class="border rounded text-[11px] font-medium">@expense.StatusLabel</span>
+                                </td>
+                                <td class="p-2 align-middle whitespace-nowrap">@expense.CreatedDateFormatted</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-12 text-muted-foreground">
+                <p>Không có giao dịch</p>
+            </div>
+        }
+    </div>
+
 </div>
