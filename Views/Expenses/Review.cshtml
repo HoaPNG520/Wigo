@@ -5,142 +5,112 @@
     Layout = "_Layout";
 }
 
-<div class="max-w-7xl mx-auto p-4">
-    <div class="bg-white shadow-sm border border-slate-200 rounded-xl p-6">
-        <!-- Page Heading -->
-        <header class="mb-6">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                    <span class="text-sm font-medium text-slate-500 uppercase tracking-wider eyebrow">#@Model.Id</span>
-                    <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 4h18M3 12h18M3 20h18"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-2xl font-bold text-[var(--brand-ink)]">@Model.ProjectName</h1>
-                    <p class="text-slate-500">Mã giao dịch: @Model.Id</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium @(Model.StatusLabel == "Đã ghi" ? "bg-green-100 text-green-800" : Model.StatusLabel == "Bị từ chối" ? "bg-red-100 text-red-800" : "bg-orange-100 text-orange-800")">
-                    @Model.StatusLabel
-                </span>
-            </div>
-        </header>
+<div class="space-y-6">
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Left column: Evidence cards, Expense summary, Product details -->
-            <div class="lg:col-span-2 space-y-4">
-                <!-- Evidence cards -->
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="bg-slate-50 rounded-lg p-3">
-                        <svg class="w-3 h-3 text-slate-400 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M10 7l5 5M10 12l-5 5"/>
-                        </svg>
-                        <p class="text-sm text-slate-500">Hoàn chứng từ</p>
-                        <p class="text-slate-500 text-sm">3/3 files</p>
-                    </div>
-                    <div class="bg-slate-50 rounded-lg p-3">
-                        <svg class="w-3 h-3 text-slate-400 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 2v4M12 12v4M12 22v4"/>
-                        </svg>
-                        <p class="text-sm text-slate-500">Kích thước</p>
-                        <p class="text-slate-500 text-sm">2.5 MB</p>
-                    </div>
-                </div>
+  <!-- Page Heading -->
+  <div class="flex flex-col justify-between gap-5 border-b border-primary/10 pb-6 lg:flex-row lg:items-end">
+    <div class="max-w-3xl">
+      <p class="eyebrow mb-2 text-primary">Duyệt giao dịch</p>
+      <h1 class="text-balance text-[28px] leading-tight font-semibold tracking-[-0.045em] text-brand-ink sm:text-[34px]">Phê duyệt “@Model.ProjectName”</h1>
+      <p class="mt-2 max-w-2xl text-[13px] leading-5 text-muted-foreground">Mã giao dịch: @Model.Id</p>
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-2">
+      <span class="rounded-md border border-primary/10 bg-card/85 px-3 py-1.5 text-[10px] font-semibold text-primary uppercase">
+        @Model.StatusLabel
+      </span>
+      <a asp-action="Index" asp-controller="Expenses" class="rounded-md border border-primary/10 bg-card/85 px-3 py-1.5 text-[10px] font-medium text-primary uppercase hover:bg-primary/10 hover:text-primary transition-colors">
+        Quay lại
+      </a>
+    </div>
+  </div>
 
-                <!-- Expense summary -->
-                <div class="bg-slate-50 rounded-lg p-4">
-                    <h2 class="text-sm font-medium text-slate-500 uppercase tracking-wider mb-3">Tóm tắt chi phí</h2>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <p class="text-sm text-slate-500">Số tiền</p>
-                            <p class="text-slate-900 font-medium money">@String.Format("{0:N0} ₫", Model.Amount)</p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-slate-500">Mô tả</p>
-                            <p class="text-slate-900 whitespace-pre-wrap">@Model.Description</p>
-                        </div>
-                    </div>
-                </div>
+  <!-- Main content -->
+  <div class="lg:grid lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] gap-6">
 
-                <!-- Product details -->
-                <div class="bg-slate-50 rounded-lg p-4">
-                    <h2 class="text-sm font-medium text-slate-500 uppercase tracking-wider mb-3">Chi tiết</h2>
-                    <p class="text-slate-600">Dự án: @Model.ProjectName</p>
-                </div>
-            </div>
+    <!-- Left column -->
+    <div>
+      <!-- Evidence summary -->
+      <div class="soft-card rounded-2xl border border-primary/10 bg-card p-5 shadow-[0_14px_36px_rgb(55_27_92/6%)]">
+        <svg class="w-3 h-3 text-slate-400 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M10 7l5 5M10 12l-5 5"/>
+        </svg>
+        <p class="text-sm text-slate-500">Hoàn chứng từ</p>
+        <p class="text-slate-500 text-sm">3/3 files</p>
+      </div>
 
-            <!-- Right aside: Phê duyệt header, risk message card, DecisionButtons, Ghi chú, submit button -->
-            <aside class="lg:col-span-1 space-y-4">
-                <!-- Phê duyệt header -->
-                <div>
-                    <h2 class="text-xl font-bold text-[var(--brand-ink)]">Phê duyệt</h2>
-                    <p class="text-slate-500">Đánh giá chi phí này</p>
-                </div>
+      <!-- Expense summary -->
+      <div class="soft-card rounded-2xl border border-primary/10 bg-card p-5 shadow-[0_14px_36px_rgb(55_27_92/6%)] mt-4">
+        <h2 class="text-sm font-medium text-slate-500 uppercase tracking-wider mb-3">Tóm tắt chi phí</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-sm text-slate-500">Số tiền</p>
+            <p class="text-slate-900 font-medium money">@String.Format("{0:N0} ₫", Model.Amount)</p>
+          </div>
+          <div>
+            <p class="text-sm text-slate-500">Mô tả</p>
+            <p class="text-slate-900 whitespace-pre-wrap">@Model.Description</p>
+          </div>
+        </div>
+      </div>
 
-                <!-- Risk message card -->
-                <div class="bg-red-50 rounded-lg p-4 border-l-4 border-red-500">
-                    <svg class="w-3 h-3 text-red-200 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 9v2m0 6v2m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <p class="text-sm text-red-700">⚠️ Chi phí vượt quá ngân sách dự kiến. Cần kiểm tra lại.</p>
-                </div>
+      <!-- Product details -->
+      <div class="soft-card rounded-2xl border border-primary/10 bg-card p-5 shadow-[0_14px_36px_rgb(55_27_92/6%)] mt-4">
+        <h2 class="text-sm font-medium text-slate-500 uppercase tracking-wider mb-3">Chi tiết</h2>
+        <p class="text-slate-600">Dự án: @Model.ProjectName</p>
+      </div>
+    </div>
 
-                <!-- Decision buttons -->
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <button type="submit" name="action" value="1" class="flex-1 bg-[var(--brand-purple)] text-white font-medium py-2 px-4 rounded-md hover:bg-[var(--brand-purple-deep)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-purple)] focus:ring-offset-2">
-                        Duyệt
-                    </button>
-                    <button type="submit" name="action" value="2" class="flex-1 bg-[var(--brand-orange)] text-white font-medium py-2 px-4 rounded-md hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-[var(--brand-orange)] focus:ring-offset-2">
-                        Bổ sung
-                    </button>
-                    <button type="submit" name="action" value="4" class="flex-1 bg-red-600 text-white font-medium py-2 px-4 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
-                        Từ chối
-                    </button>
-                </div>
+    <!-- Right column: Review form -->
+    <div class="soft-card rounded-2xl border border-primary/10 bg-card p-5 shadow-[0_14px_36px_rgb(55_27_92/6%)]">
+      <!-- Current status badge -->
+      <div class="mb-4">
+        <span class="rounded-md border border-primary/10 bg-card/85 px-3 py-1.5 text-[10px] font-medium text-primary uppercase">
+          Trạng thái hiện tại: @Model.StatusLabel
+        </span>
+      </div>
 
-                <!-- Ghi chú textarea -->
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Ghi chú reviewer</label>
-                    <textarea asp-for="NewStatus" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-[var(--brand-purple)] focus:border-[var(--brand-purple)] resize-min h-24" rows="3"></textarea>
-                    <span asp-validation-for="NewStatus" class="text-sm text-red-600 mt-1 block"></span>
-                </div>
+      <!-- Review form -->
+      <form asp-action="Review" asp-controller="Expenses" asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
 
-                <!-- Submit button -->
-                <div>
-                    <button type="submit" class="w-full bg-[var(--brand-purple)] text-white font-medium py-3 px-6 rounded-md hover:bg-[var(--brand-purple-deep)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-purple)] focus:ring-offset-2">
-                        Cập nhật trạng thái
-                    </button>
-                </div>
-            </aside>
+        <div class="space-y-4">
+          <!-- NewStatus dropdown -->
+          <div>
+            <Label asp-for="NewStatus">Thiết lập trạng thái mới</Label>
+            <select asp-for="NewStatus" class="w-full rounded-xl border border-input bg-card/90 px-3.5 py-2 text-base shadow-[0_3px_12px_rgb(55_27_92/3%)] transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15">
+              <option value="1">Chờ duyệt</option>
+              <option value="2">Cần bổ sung</option>
+              <option value="3">Đã ghi nhận</option>
+              <option value="4">Từ chối</option>
+            </select>
+            <span asp-validation-for="NewStatus" class="text-sm text-red-600 mt-1 block"></span>
+          </div>
+
+          <!-- Ghi chú reviewer -->
+          <div>
+            <Label>Ghi chú reviewer</Label>
+            <textarea asp-for="NewStatus" class="w-full rounded-xl border border-input bg-card/90 px-3.5 py-2 text-base shadow-[0_3px_12px_rgb(55_27_92/3%)] transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 resize-none" rows="3"></textarea>
+            <span asp-validation-for="NewStatus" class="text-sm text-red-600 mt-1 block"></span>
+          </div>
         </div>
 
-        <!-- Form -->
-        <form asp-action="Review" asp-controller="Expenses" asp-route-id="@Model.Id" method="post">
-            @Html.AntiForgeryToken()
-            <input asp-for="Id" type="hidden" />
-
-            <!-- NewStatus dropdown -->
-            <div class="mt-4">
-                <label asp-for="NewStatus" class="block text-sm font-medium text-slate-700 mb-2">Thiết lập trạng thái mới</label>
-                <select asp-for="NewStatus" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-[var(--brand-purple)] focus:border-[var(--brand-purple)]">
-                    <option value="1">Đang chờ</option>
-                    <option value="2">Cần bổ sung</option>
-                    <option value="3">Đã ghi</option>
-                    <option value="4">Bị từ chối</option>
-                </select>
-                <span asp-validation-for="NewStatus" class="text-sm text-red-600"></span>
-            </div>
-
-            <div class="mt-6 flex gap-3">
-                <button type="submit" class="flex-1 bg-[var(--brand-purple)] text-white font-medium py-2 px-4 rounded-md hover:bg-[var(--brand-purple-deep)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-purple)] focus:ring-offset-2">
-                    Cập nhật trạng thái
-                </button>
-                <a asp-action="Index" asp-controller="Expenses" class="flex-1 bg-gray-100 text-gray-700 font-medium py-2 px-4 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 text-center">
-                    Hủy
-                </a>
-            </div>
-        </form>
+        <!-- Action buttons -->
+        <div class="mt-6 flex gap-3">
+          <button type="submit" name="action" value="1" class="flex-1 rounded-xl border border-primary/8 bg-primary/10 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/20 hover:border-primary/30 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-primary/15">
+            Duyệt
+          </button>
+          <button type="submit" name="action" value="2" class="flex-1 rounded-xl border border-orange/20 bg-warning-soft px-4 py-2 text-sm font-medium text-orange-600 hover:bg-warning-soft/80 hover:border-orange/30 focus:outline-none focus:ring-2 focus:ring-orange focus:ring-orange/15">
+            Cần bổ sung
+          </button>
+          <button type="submit" name="action" value="4" class="flex-1 rounded-xl border border-destructive/10 bg-danger-soft px-4 py-2 text-sm font-medium text-destructive hover:bg-danger-soft/80 hover:border-destructive/30 focus:outline-none focus:ring-2 focus:ring-destructive focus:ring-destructive/15">
+            Từ chối
+          </button>
+          <a asp-action="Index" asp-controller="Expenses" class="flex-1 rounded-xl border border-primary/8 bg-card/85 px-4 py-2 text-sm font-medium text-primary uppercase hover:bg-primary/10 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-primary/15 text-center">
+            Hủy
+          </a>
+        </div>
+      </form>
     </div>
+  </div>
 </div>
