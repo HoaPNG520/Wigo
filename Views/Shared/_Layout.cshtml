@@ -21,13 +21,49 @@
                     extend: {
                         fontFamily: { sans: ['"Be Vietnam Pro"', 'sans-serif'] },
                         colors: {
-                            brand: { purple: '#5b2daa', 'purple-deep': '#371b5c', lavender: '#f2ebff', ink: '#2d2540', yellow: '#fff8e2' },
-                            primary: '#5b2daa', 'primary-foreground': '#ffffff', secondary: '#f3eeff', 'secondary-foreground': '#5b2daa',
-                            muted: '#fbf9ff', 'muted-foreground': '#716c7a', success: '#10b981', 'success-soft': '#d1fae5'
+                            brand: {
+                                purple: '#5b2daa',
+                                'purple-deep': '#25134e',
+                                indigo: '#6d45d8',
+                                ink: '#2d2540',
+                                orange: '#f5a623',
+                                cream: '#fff7e8',
+                                lavender: '#f2ebff'
+                            },
+                            primary: '#5b2daa',
+                            'primary-foreground': '#ffffff',
+                            secondary: '#f3eeff',
+                            'secondary-foreground': '#5b2daa',
+                            muted: '#fbf9ff',
+                            'muted-foreground': '#716c7a',
+                            success: '#10b981',
+                            'success-soft': '#d1fae5',
+                            warning: '#f5a623',
+                            'warning-soft': '#fef3c7',
+                            destructive: '#ef4444',
+                            'danger-soft': '#fecaca',
+                            border: '#e2e8f0',
+                            input: '#e2e8f0',
+                            ring: '#5b2daa',
+                            background: '#ffffff',
+                            foreground: '#2d2540',
+                            card: '#ffffff',
+                            'card-foreground': '#2d2540',
+                            popover: '#ffffff',
+                            'popover-foreground': '#2d2540',
+                            accent: '#5b2daa',
+                            'accent-foreground': '#ffffff',
+                            destructive: '#ef4444',
+                            'destructive-foreground': '#ffffff'
                         },
                         boxShadow: {
                             'lift': '0 14px 32px rgba(91, 45, 170, 0.26)',
                             'card': '0 30px 85px rgba(55, 27, 92, 0.14)'
+                        },
+                        borderRadius: {
+                            'xl': '0.75rem',
+                            '2xl': '1rem',
+                            'full': '9999px'
                         }
                     }
                 }
@@ -35,7 +71,7 @@
     </script>
 </head>
 
-<body class="font-sans antialiased text-brand-ink bg-[#fbf9ff]">
+<body class="font-sans antialiased text-brand-ink bg-[#fbf9ff] min-h-screen flex flex-col">
     <header class="relative z-20 border-b border-primary/10 bg-white/90 backdrop-blur-xl">
         <div
             class="mx-auto flex h-[84px] max-w-[1408px] items-center justify-between px-5 sm:px-8 lg:h-[108px] 2xl:px-0">
@@ -75,6 +111,9 @@
                         </svg>
                     </a>
                 }
+            </div>
+
+                <a href="/" class="text-sm font-medium text-brand-purple hover underline">Về trang chủ</a>
             </div>
         </header>
 
