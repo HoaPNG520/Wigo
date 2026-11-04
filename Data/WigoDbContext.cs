@@ -1,0 +1,109 @@
+namespace Wigo.Data;
+
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Wigo.Models;
+using Wigo.Models.Enums;
+
+public class WigoDbContext : IdentityDbContext<User>
+{
+    public WigoDbContext(DbContextOptions<WigoDbContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<Project> Projects { get; set; } = null!;
+    public DbSet<Expense> Expenses { get; set; } = null!;
+    public DbSet<TrackingToken> TrackingTokens { get; set; } = null!;
+    public DbSet<Report> Reports { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Expense>().Property(e => e.Amount).HasPrecision(18, 2);
+        modelBuilder.Entity<Project>().Property(p => p.Budget).HasPrecision(18, 2);
+
+        modelBuilder.Entity<TrackingToken>().HasIndex(t => t.Token).IsUnique();
+
+        modelBuilder.Entity<Project>()
+            .HasOne(p => p.CreatedByUser)
+            .WithMany()
+            .HasForeignKey(p => p.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Expense>()
+            .HasOne(e => e.Project)
+            .WithMany(p => p.Expenses)
+            .HasForeignKey(e => e.ProjectId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Expense>()
+            .HasOne(e => e.CreatedByUser)
+            .WithMany()
+            .HasForeignKey(e => e.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<TrackingToken>()
+            .HasOne(t => t.User)
+            .WithMany()
+            .HasForeignKey(t => t.UserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<TrackingToken>()
+            .HasOne(t => t.Expense)
+            .WithMany()
+            .HasForeignKey(t => t.ExpenseId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Report>()
+            .HasOne(r => r.GeneratedByUser)
+            .WithMany()
+            .HasForeignKey(r => r.GeneratedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Report>()
+            .Property(r => r.Parameters)
+            .HasColumnType("nvarchar(MAX)");
+
+        SeedData(modelBuilder);
+    }
+
+    private void SeedData(ModelBuilder modelBuilder)
+    {
+        var now = new DateTime(2026, 11, 4, 12, 0, 0, DateTimeKind.Utc);
+
+        modelBuilder.Entity<Project>().HasData(new Project
+        {
+            Id = 1,
+            Name = "ttce-2026 – Trung thu cho em 2026",
+            Budget = 50000000,
+            Status = ProjectStatus.Active,
+            CreatedDate = now,
+            CreatedByUserId = null
+        });
+
+        modelBuilder.Entity<Expense>().HasData(new Expense
+        {
+            Id = 1,
+            ProjectId = 1,
+            Amount = 125000,
+            Currency = "VNĐ",
+            Description = "Sample pending expense",
+            Status = ExpenseStatus.Pending,
+            CreatedDate = now,
+            CreatedByUserId = null
+        });
+
+        modelBuilder.Entity<TrackingToken>().HasData(new TrackingToken
+        {
+            Id = 1,
+            Token = "tk_7R2K9M",
+            UserId = null,
+            ExpenseId = 1,
+            ExpiresAt = now.AddDays(1),
+            UsedAt = null
+        });
+    }
+}
