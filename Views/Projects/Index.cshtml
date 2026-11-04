@@ -1,25 +1,14 @@
 @model Wigo.ViewModels.ProjectListIndexViewModel
-
 @using Wigo.Models.Enums
 @{
-    ViewData["Title"] = "Danh sách dự án";
-    Layout = "_Layout";
+    ViewData["Title"] = "Dự án";
+    Layout = "_DashboardLayout";
     var activeCount = Model.Projects.Count(p => p.Status == ProjectStatus.Active);
     var preparingCount = Model.Projects.Count(p => p.Status == ProjectStatus.Preparing);
     var archivedCount = Model.Projects.Count(p => p.Status == ProjectStatus.Closed);
     var totalProjects = Model.Projects.Count;
     var pendingCount = Model.Projects.Sum(p => p.ExpenseCount);
     var statusText = $"{activeCount} đang chạy · {archivedCount} đã lưu trữ";
-    var pendingNote = $"{pendingCount} khoản chờ";
-    var noneText = "Không có dự án phù hợp";
-    var filterAll = "Đang sử dụng";
-    var filterActive = "Đang chạy";
-    var filterPreparing = "Chuẩn bị";
-    var filterArchived = "Đã lưu trữ";
-    var filterPublic = "Đang công khai";
-    var filterPending = "Có khoản chờ";
-    var btnCreate = "Tạo dự án mới";
-    var btnFilter = "Bộ lọc";
 }
 
 <div class="space-y-6">
@@ -29,12 +18,12 @@
         <div class="max-w-3xl">
             <p class="eyebrow mb-2 text-primary">Cập nhật 29/08/2026 · 10:12</p>
             <h1 class="text-balance text-[28px] leading-tight font-semibold tracking-[-0.045em] text-brand-ink sm:text-[34px]">Dự án</h1>
-            <p class="mt-2 max-w-2xl text-[13px] leading-5 text-muted-foreground">
-<text>@statusText</text>
-            </p>
+            <p class="mt-2 max-w-2xl text-[13px] leading-5 text-muted-foreground">@statusText</p>
         </div>
         <div class="flex shrink-0 flex-wrap gap-2">
-            <a asp-action="Create" asp-controller="Projects" class="btn btn-primary btn-lg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline-block align-middle"><path d="M12 5v14M5 12h14"/></svg> @btnCreate</a>
+            <a asp-action="Create" asp-controller="Projects" class="bg-primary text-primary-foreground shadow-[0_9px_24px_rgb(91_45_170/20%)] hover:-translate-y-0.5 hover:bg-brand-purple-deep hover:shadow-[0_12px_30px_rgb(55_27_92/24%)] h-11 gap-2 px-4">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline-block align-middle"><path d="M12 5v14M5 12h14"/></svg> Tạo dự án mới
+            </a>
         </div>
     </div>
 
@@ -56,9 +45,7 @@
             <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-purple"></span>
             <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Dự án đang chạy</p>
             <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@totalProjects</p>
-            <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">
-<text>@(Model.Projects.Count(p => p.UsedBudget > 0) >= totalProjects ? "Hoàn thành" : "Chưa dùng")</text>
-            </p>
+            <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@(Model.Projects.Count(p => p.UsedBudget > 0) >= totalProjects ? "Hoàn thành" : "Chưa dùng")</p>
         </article>
         <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
             <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-orange"></span>
@@ -71,7 +58,7 @@
     <!-- Pending transactions card -->
     <div class="warm-gradient mt-3 flex items-start gap-3 rounded-2xl border border-brand-orange/15 px-4 py-3 text-[11px] leading-5 text-[#6b3a08]">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 mt-0.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        <p>Giao dịch chờ xử lý: @pendingNote</p>
+        <p>Giao dịch chờ xử lý: @pendingCount khoản</p>
     </div>
 
     <!-- SectionHeading -->
@@ -80,18 +67,18 @@
             <h2 class="text-[18px] font-semibold tracking-[-0.03em] text-brand-ink">Danh sách dự án</h2>
         </div>
         <div class="flex items-center gap-2">
-            <a asp-action="Create" asp-controller="Projects" class="btn btn-outline btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline-block align-middle"><path d="M12 5v14M5 12h14"/></svg> @btnFilter</a>
+            <a asp-action="Create" asp-controller="Projects" class="btn btn-outline btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline-block align-middle"><path d="M12 5v14M5 12h14"/></svg> Bộ lọc</a>
         </div>
     </div>
 
     <!-- Filter options -->
     <div class="flex flex-wrap gap-2">
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition @(ViewData["Filter"] == null || (ViewData["Filter"] as string) == "all" ? "border-primary bg-secondary text-primary" : "")" onclick="window.location=@Url.Action("Index", "Projects", new { filter = "all" })">@filterAll</button>
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition @(ViewData["Filter"] as string == "active" ? "border-primary bg-secondary text-primary" : "")" onclick="window.location=@Url.Action("Index", "Projects", new { filter = "active" })">@filterActive</button>
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition @(ViewData["Filter"] as string == "preparing" ? "border-primary bg-secondary text-primary" : "")" onclick="window.location=@Url.Action("Index", "Projects", new { filter = "preparing" })">@filterPreparing</button>
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition @(ViewData["Filter"] as string == "archived" ? "border-primary bg-secondary text-primary" : "")" onclick="window.location=@Url.Action("Index", "Projects", new { filter = "archived" })">@filterArchived</button>
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition @(ViewData["Filter"] as string == "public" ? "border-primary bg-secondary text-primary" : "")" onclick="window.location=@Url.Action("Index", "Projects", new { filter = "public" })">@filterPublic</button>
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition @(ViewData["Filter"] as string == "pending" ? "border-primary bg-secondary text-primary" : "")" onclick="window.location=@Url.Action("Index", "Projects", new { filter = "pending" })">@filterPending</button>
+        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "all" })'">Đang sử dụng</button>
+        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "active" })'">Đang chạy</button>
+        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "preparing" })'">Chuẩn bị</button>
+        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "archived" })'">Đã lưu trữ</button>
+        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "public" })'">Đang công khai</button>
+        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "pending" })'">Có khoản chờ</button>
     </div>
 
     <!-- Table -->
@@ -112,13 +99,15 @@
                 @if (!Model.Projects.Any())
                 {
                     <tr>
-                        <td class="px-6 py-8 text-center text-slate-500" colspan="7">@noneText</td>
+                        <td class="px-6 py-8 text-center text-slate-500" colspan="7">Không có dự án phù hợp</td>
                     </tr>
                 }
                 else
                 {
                     @foreach (var p in Model.Projects)
                     {
+                        var sc = p.Status == ProjectStatus.Active ? "#bbdfd1" : p.Status == ProjectStatus.Preparing ? "#c9d7e7" : "#ddd8cf";
+                        var st = p.Status == ProjectStatus.Active ? "Đang chạy" : p.Status == ProjectStatus.Preparing ? "Chuẩn bị" : "Đã lưu trữ";
                         <tr class="border-b transition-colors hover:bg-muted/50">
                             <td class="px-6 py-4 font-medium">
                                 <div class="flex items-center gap-2">
@@ -132,8 +121,8 @@
                                 <p class="text-xs text-slate-400 mt-1">@p.Description</p>
                             </td>
                             <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium status-badge" style="border-color:@(p.Status == ProjectStatus.Active ? "#bbdfd1" : p.Status == ProjectStatus.Preparing ? "#c9d7e7" : "#ddd8cf"); background:@(p.Status == ProjectStatus.Active ? "#bbdfd1" : p.Status == ProjectStatus.Preparing ? "#c9d7e7" : "#ddd8cf"); color:@(p.Status == ProjectStatus.Active ? "text-success" : p.Status == ProjectStatus.Preparing ? "text-info" : "#625c53")">
-<text>@(p.Status == ProjectStatus.Active ? "Đang chạy" : p.Status == ProjectStatus.Preparing ? "Chuẩn bị" : "Đã lưu trữ")</text>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium status-badge" style="border-color:@sc; background:@sc; color:#1a1a1a;">
+                                    @st
                                 </span>
                             </td>
                             <td class="px-6 py-4">
@@ -148,8 +137,8 @@
                                 <p class="text-xs text-slate-400">@p.ExpenseCount chờ duyệt</p>
                             </td>
                             <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium pending-badge" style="background:@(p.Status == ProjectStatus.Active ? "#d1e8e2" : p.Status == ProjectStatus.Preparing ? "#ffe4c5" : "#ffe4c5"); color:@(p.Status == ProjectStatus.Active ? "text-success" : "text-info")">
-<text>@p.ExpenseCount</text>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium pending-badge" style="background:@(p.Status == ProjectStatus.Active ? "#d1e8e2" : "#ffe4c5"); color:@(p.Status == ProjectStatus.Active ? "text-success" : "text-info")">
+                                    @p.ExpenseCount
                                 </span>
                             </td>
                             <td class="px-6 py-4">
@@ -180,15 +169,17 @@
     <div class="hidden md:hidden">
         @foreach (var p in Model.Projects)
         {
+            var msc = p.Status == ProjectStatus.Active ? "#bbdfd1" : p.Status == ProjectStatus.Preparing ? "#c9d7e7" : "#ddd8cf";
+            var mst = p.Status == ProjectStatus.Active ? "Đang chạy" : p.Status == ProjectStatus.Preparing ? "Chuẩn bị" : "Đã lưu trữ";
             <div class="rounded-lg border bg-card p-4 text-left">
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <strong class="text-sm text-brand-ink">@p.Name</strong>
                         <p class="mt-1 text-[11px] text-muted-foreground">@p.Description</p>
                     </div>
-<text>@(p.Status == ProjectStatus.Active ? "Đang chạy" : p.Status == ProjectStatus.Preparing ? "Chuẩn bị" : "Đã lưu trữ")</text>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium status-badge" style="border-color:@(p.Status == ProjectStatus.Active ? "#bbdfd1" : p.Status == ProjectStatus.Preparing ? "#c9d7e7" : "#ddd8cf"); background:@(p.Status == ProjectStatus.Active ? "#bbdfd1" : p.Status == ProjectStatus.Preparing ? "#c9d7e7" : "#ddd8cf"); color:@(p.Status == ProjectStatus.Active ? "text-success" : p.Status == ProjectStatus.Preparing ? "text-info" : "#625c53")">
-</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium status-badge" style="border-color:@msc; background:@msc; color:#1a1a1a;">
+                        @mst
+                    </span>
                 </div>
                 <div class="mt-4 flex items-end justify-between border-t pt-3">
                     <div>
@@ -201,17 +192,3 @@
         }
     </div>
 </div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        var filterButtons = document.querySelectorAll('.filter-btn');
-        filterButtons.forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                filterButtons.forEach(function(b) {
-                    b.classList.remove('border-primary', 'bg-secondary', 'text-primary');
-                });
-                btn.classList.add('border-primary', 'bg-secondary', 'text-primary');
-            });
-        });
-    });
-</script>

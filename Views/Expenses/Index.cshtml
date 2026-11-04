@@ -1,6 +1,6 @@
 @model Wigo.ViewModels.ExpenseListViewModel
-
-@{
+@using Wigo.Models.Enums
+{
     ViewData["Title"] = "Danh sách giao dịch";
     Layout = "_DashboardLayout";
 }
@@ -99,7 +99,9 @@
                                 <span class="text-slate-500 text-xs badge-pdf">PDF</span>
                             </td>
                             <td class="p-2 align-middle whitespace-nowrap">
-                                <span class="@item.StatusColor" style="font-weight: 500;">@item.StatusLabel</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" style="border-color:@(item.Status == ExpenseStatus.Pending ? "#ddd8cf" : item.Status == ExpenseStatus.NeedsMore ? "#efcf8f" : item.Status == ExpenseStatus.Recorded ? "#bbdfd1" : "#eabfc3"); background:@(item.Status == ExpenseStatus.Pending ? "#f3f1ed" : item.Status == ExpenseStatus.NeedsMore ? "#fef3c7" : item.Status == ExpenseStatus.Recorded ? "#d1fae5" : "#fecaca"); color:@(item.Status == ExpenseStatus.Pending ? "#625c53" : item.Status == ExpenseStatus.NeedsMore ? "#92400e" : item.Status == ExpenseStatus.Recorded ? "#065f46" : "#991b1b");">
+                                    @(item.Status == ExpenseStatus.Pending ? "Chờ duyệt" : item.Status == ExpenseStatus.NeedsMore ? "Cần bổ sung" : item.Status == ExpenseStatus.Recorded ? "Đã ghi nhận" : "Từ chối")
+                                </span>
                             </td>
                             <td class="p-2 align-middle whitespace-nowrap">
                                 <div class="flex items-center gap-2">
