@@ -6,6 +6,9 @@
 
     var activeProjects = Model.Projects.Where(p => p.Status != ProjectStatus.Closed).ToList();
     var archivedProjects = Model.Projects.Where(p => p.Status == ProjectStatus.Closed).ToList();
+    
+    // Đường dẫn tĩnh cho project đầu tiên để quét QR
+    var publicUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/Public/Portal?token=tk_7R2K9M";
 }
 
 <div class="space-y-8">
@@ -21,7 +24,7 @@
             </p>
         </div>
         <div class="flex shrink-0 flex-wrap gap-2">
-            <button class="inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all h-9 gap-1.5 px-3.5 border-primary/16 bg-card/85 hover:-translate-y-0.5 hover:bg-secondary text-foreground">
+            <button onclick="document.getElementById('qrModal').classList.remove('hidden')" class="inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all h-9 gap-1.5 px-3.5 border-primary/16 bg-card/85 hover:-translate-y-0.5 hover:bg-secondary text-foreground">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                 Hồ sơ công khai
             </button>
@@ -196,4 +199,34 @@
             </table>
         </div>
     </section>
+</div>
+
+<!-- QR Modal cho Hồ sơ công khai -->
+<div id="qrModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-brand-purple-deep/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-[0_16px_40px_rgba(37,19,78,0.2)] overflow-hidden">
+        <!-- Header -->
+        <div class="px-5 py-4 border-b flex items-center justify-between">
+            <h3 class="font-bold text-brand-ink">Hồ sơ công khai</h3>
+            <button onclick="document.getElementById('qrModal').classList.add('hidden')" class="text-muted-foreground hover:text-brand-ink">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <!-- Body -->
+        <div class="p-6 flex flex-col items-center">
+            <p class="text-[13px] text-muted-foreground text-center mb-5">Nhà tài trợ không cần tài khoản, chỉ cần quét mã QR hoặc truy cập đường dẫn bên dưới để xem thu chi dự án.</p>
+            
+            <!-- QR Code (Sử dụng API miễn phí) -->
+            <div class="p-3 bg-white border-2 border-primary/20 rounded-xl shadow-sm mb-6">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=@Uri.EscapeDataString(publicUrl)" alt="QR Code" class="w-40 h-40 object-contain" />
+            </div>
+
+            <!-- Copy Link -->
+            <div class="w-full flex items-center gap-2 bg-muted p-1.5 rounded-lg border border-gray-200">
+                <input type="text" id="publicLink" value="@publicUrl" class="flex-1 bg-transparent text-[11px] font-medium text-muted-foreground px-2 outline-none" readonly />
+                <button onclick="navigator.clipboard.writeText(document.getElementById('publicLink').value); this.innerText='Đã copy!';" class="shrink-0 bg-white border shadow-sm px-3 py-1.5 rounded-md text-[11px] font-bold text-brand-ink hover:bg-gray-50 transition-all">
+                    Copy Link
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
