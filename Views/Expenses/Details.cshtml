@@ -3,10 +3,16 @@
 @{
     ViewData["Title"] = "Chi tiết giao dịch";
     Layout = "_DashboardLayout";
+
+    // MÔ PHỎNG DỮ LIỆU LOẠI CHỨNG TỪ
+    // Chú ý: Khi bạn thêm trường DocumentType vào ExpenseItemViewModel, hãy thay đổi biến này thành Model.DocumentType
+    var documentType = "Hóa đơn / biên nhận"; 
+    
+    // Lấy tên file từ đường dẫn (nếu có)
+    var fileName = !string.IsNullOrEmpty(Model.ReceiptUrl) ? System.IO.Path.GetFileName(Model.ReceiptUrl) : "chung-tu-goc.jpg";
 }
 
 <div class="space-y-6">
-
     <!-- Page heading -->
     <div class="flex flex-col justify-between gap-5 border-b border-primary/10 pb-6 lg:flex-row lg:items-end">
         <div class="max-w-3xl">
@@ -15,7 +21,7 @@
             <p class="mt-2 max-w-2xl text-[13px] leading-5 text-muted-foreground">@Model.ProjectName · @Model.CreatedDateFormatted</p>
         </div>
         <div class="flex shrink-0 flex-wrap gap-2">
-            <a asp-action="Index" asp-controller="Expenses" class="border-primary/16 bg-card/85 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-secondary hover:text-secondary-foreground h-11 gap-2 px-4">
+            <a asp-action="Index" asp-controller="Expenses" class="inline-flex items-center justify-center rounded-xl border border-primary/16 bg-card/85 hover:-translate-y-0.5 hover:bg-secondary text-sm font-semibold transition-all h-11 px-5 text-brand-ink">
                 Về danh sách
             </a>
         </div>
@@ -27,85 +33,44 @@
         <!-- Left column: Evidence + Summary + Details -->
         <div class="space-y-6">
 
-            <!-- Evidence cards -->
+            <!-- Evidence cards (DYNAMIC) -->
             <section>
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-[18px] font-semibold tracking-[-0.03em] text-brand-ink">Chứng từ gốc</h2>
                     <span class="rounded-md border border-primary/10 bg-card/85 px-3 py-1.5 text-[10px] font-medium text-primary uppercase">Đã tải lên</span>
                 </div>
-                <div class="grid gap-4 md:grid-cols-3">
-                    <!-- Transfer evidence -->
-                    <div class="lift-card relative min-h-52 overflow-hidden rounded-2xl border border-primary/10 bg-card p-4 shadow-[0_14px_36px_rgb(55_27_92/6%)]">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2 text-xs font-semibold text-brand-ink">
-                                <span class="grid h-8 w-8 place-items-center rounded-md border border-primary/10 bg-secondary text-primary">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                                    </svg>
-                                </span>
-                                <span>Ảnh chuyển khoản</span>
-                            </div>
-                        </div>
-                        <div class="subtle-grid mt-4 grid min-h-32 place-items-center rounded-xl border border-dashed border-primary/20 bg-brand-lavender/35 px-5 text-center">
-                            <div>
-                                <svg class="mx-auto text-primary/55" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                                </svg>
-                                <p className="mt-2 text-xs font-medium text-brand-ink">chuyen-khoan-1250000.jpg</p>
-                                <p class="mt-1 text-[11px] text-muted-foreground">Ảnh gốc được bảo vệ · 1,8 MB</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Invoice evidence -->
-                    <div class="lift-card relative min-h-52 overflow-hidden rounded-2xl border border-primary/10 bg-card p-4 shadow-[0_14px_36px_rgb(55_27_92/6%)]">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2 text-xs font-semibold text-brand-ink">
-                                <span class="grid h-8 w-8 place-items-center rounded-md border border-primary/10 bg-secondary text-primary">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                                        <line x1="3" y1="9" x2="21" y2="9"/>
-                                        <line x1="9" y1="21" x2="9" y2="9"/>
-                                    </svg>
-                                </span>
-                                <span>Hóa đơn / biên nhận</span>
-                            </div>
-                        </div>
-                        <div class="subtle-grid mt-4 grid min-h-32 place-items-center rounded-xl border border-dashed border-primary/20 bg-brand-lavender/35 px-5 text-center">
-                            <div>
-                                <svg class="mx-auto text-primary/55" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                                    <line x1="3" y1="9" x2="21" y2="9"/>
-                                    <line x1="9" y1="21" x2="9" y2="9"/>
-                                </svg>
-                                <p class="mt-2 text-xs font-medium text-brand-ink">hoa-don-fahasa.jpg</p>
-                                <p class="mt-1 text-[11px] text-muted-foreground">Ảnh gốc được bảo vệ · 1,8 MB</p>
-                            </div>
+                
+                <!-- Chỉ hiển thị 1 thẻ duy nhất dựa trên documentType -->
+                <div class="lift-card relative min-h-52 overflow-hidden rounded-2xl border border-primary/10 bg-card p-4 shadow-[0_14px_36px_rgb(55_27_92/6%)] max-w-sm">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-brand-ink">
+                            <span class="grid h-8 w-8 place-items-center rounded-md border border-primary/10 bg-secondary text-primary">
+                                @if (documentType == "Ảnh chuyển khoản")
+                                {
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                                }
+                                else if (documentType == "Đơn hàng trực tuyến")
+                                {
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.48 2 12 6.48 2 12 2zM2 12l10 5 10-5"/></svg>
+                                }
+                                else
+                                {
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                                }
+                            </span>
+                            <span>@documentType</span>
                         </div>
                     </div>
-
-                    <!-- Ecommerce evidence -->
-                    <div class="lift-card relative min-h-52 overflow-hidden rounded-2xl border border-primary/10 bg-card p-4 shadow-[0_14px_36px_rgb(55_27_92/6%)]">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2 text-xs font-semibold text-brand-ink">
-                                <span class="grid h-8 w-8 place-items-center rounded-md border border-primary/10 bg-secondary text-primary">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.48 2 12 6.48 2 12 2zM2 12l10 5 10-5"/>
-                                    </svg>
-                                </span>
-                                <span>Đơn hàng trực tuyến</span>
-                            </div>
+                    
+                    <a href="@Model.ReceiptUrl" target="_blank" class="block group subtle-grid mt-4 grid min-h-32 place-items-center rounded-xl border border-dashed border-primary/20 bg-brand-lavender/35 px-5 text-center transition-colors hover:bg-brand-lavender">
+                        <div>
+                            <svg class="mx-auto text-primary/55 group-hover:text-primary transition-colors" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+                            </svg>
+                            <p class="mt-2 text-xs font-medium text-brand-ink group-hover:text-primary">@fileName</p>
+                            <p class="mt-1 text-[11px] text-muted-foreground">Nhấn để xem ảnh gốc</p>
                         </div>
-                        <div class="subtle-grid mt-4 grid min-h-32 place-items-center rounded-xl border border-dashed border-primary/20 bg-brand-lavender/35 px-5 text-center">
-                            <div>
-                                <svg class="mx-auto text-primary/55" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                    <path d="M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.48 2 12 6.48 2 12 2zM2 12l10 5 10-5"/>
-                                </svg>
-                                <p class="mt-2 text-xs font-medium text-brand-ink">don-hang-shopee.png</p>
-                                <p class="mt-1 text-[11px] text-muted-foreground">Ảnh gốc được bảo vệ · 1,8 MB</p>
-                            </div>
-                        </div>
-                    </div>
+                    </a>
                 </div>
             </section>
 
@@ -113,7 +78,7 @@
             <section>
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-[18px] font-semibold tracking-[-0.03em] text-brand-ink">Dữ liệu trích xuất</h2>
-                    <span class="rounded-md border border-[#bbdfd1] bg-success-soft text-success text-[10px] font-semibold px-2 py-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/></svg> 2 nguồn khớp</span>
+                    <span class="rounded-md border border-[#bbdfd1] bg-success-soft text-success text-[10px] font-semibold px-2 py-1 flex items-center gap-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/></svg> 2 nguồn khớp</span>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
@@ -140,48 +105,22 @@
                         <p class="text-[11px] font-medium text-muted-foreground uppercase">Nguồn tài trợ</p>
                         <p class="mt-1 text-sm font-semibold text-brand-ink">Tài chính dự án</p>
                     </div>
-                    <div>
-                        <p class="text-[11px] font-medium text-muted-foreground uppercase">Loại giao dịch</p>
-                        <p class="mt-1 text-sm font-semibold text-brand-ink">Chi phí vận hành</p>
-                    </div>
-                    <div class="sm:col-span-2 border-t pt-4">
+                    <div class="sm:col-span-2 border-t border-gray-100 pt-4">
                         <p class="text-[11px] font-medium text-muted-foreground">Tổng tiền</p>
                         <p class="money mt-1 text-[24px] font-semibold text-brand-ink">@String.Format("{0:N0} ₫", Model.Amount)</p>
                     </div>
                 </div>
             </section>
-
-            <!-- Product details -->
-            <section>
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-[18px] font-semibold tracking-[-0.03em] text-brand-ink">Chi tiết sản phẩm</h2>
-                    <p class="text-xs text-muted-foreground">Tổng thành tiền được đối chiếu với tổng hóa đơn.</p>
-                </div>
-                <div class="mt-4 overflow-hidden rounded-lg border bg-card">
-                    <table class="w-full">
-                        <thead>
-                            <tr class="bg-[#faf9f7]">
-                                <th class="px-4 py-3 text-left text-[10px] font-bold tracking-[0.05em] text-muted-foreground uppercase">Sản phẩm</th>
-                                <th class="px-4 py-3 text-right text-[10px] font-bold tracking-[0.05em] text-muted-foreground uppercase">SL</th>
-                                <th class="px-4 py-3 text-right text-[10px] font-bold tracking-[0.05em] text-muted-foreground uppercase">Thành tiền</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr class="border-b border-slate-100">
-                                <td class="px-4 py-3 text-xs font-medium">Dịch vụ chuyên vụ</td>
-                                <td class="px-4 py-3 text-right text-xs">1</td>
-                                <td class="px-4 py-3 text-right text-xs font-semibold money">@String.Format("{0:N0} ₫", Model.Amount)</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
         </div>
 
-        <!-- Right column: Approval card -->
+        <!-- Right column: Approval form -->
         <aside class="lg:sticky lg:top-24 lg:self-start">
-            <div class="soft-card p-5">
+            <!-- BAO BỌC TOÀN BỘ CỘT BẰNG THẺ FORM -->
+            <form asp-action="Review" asp-controller="Expenses" method="POST" class="soft-card p-5 block">
+                <!-- Data required for ExpenseReviewViewModel -->
+                <input type="hidden" name="Id" value="@Model.Id" />
+                <input type="hidden" name="NewStatus" id="NewStatusInput" value="Recorded" />
+
                 <!-- Header -->
                 <div class="flex items-start justify-between gap-3">
                     <div>
@@ -203,51 +142,78 @@
                         </svg>
                         <div>
                             <p class="text-xs font-semibold text-success">Không phát hiện rủi ro</p>
-                            <p class="mt-1 text-[11px] leading-5 text-success">Nội dung hóa đơn khớp với chứng từ gốc. Không phát hiện giao dịch trùng.</p>
+                            <p class="mt-1 text-[11px] leading-5 text-success">Nội dung chứng từ khớp với kê khai. Không phát hiện trùng lặp.</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Decision buttons -->
+                <!-- Interactive Decision buttons -->
                 <div class="mt-5 grid grid-cols-3 gap-2">
-                    <button type="button" class="flex flex-col items-center gap-1.5 rounded-xl border border-primary/35 bg-secondary text-primary px-2 py-3 text-[11px] font-semibold transition">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
-                        </svg>
+                    <button type="button" onclick="selectDecision('Recorded', this)" class="decision-btn ring-2 ring-offset-2 ring-primary flex flex-col items-center gap-1.5 rounded-xl border border-primary/35 bg-secondary text-primary px-2 py-3 text-[11px] font-semibold transition">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/></svg>
                         Duyệt
                     </button>
-                    <button type="button" class="flex flex-col items-center gap-1.5 rounded-xl border border-[#edcf91] bg-warning-soft text-[#69470c] px-2 py-3 text-[11px] font-semibold transition">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M5 19L19 5L5 5Z"/>
-                        </svg>
+                    <button type="button" onclick="selectDecision('NeedsMore', this)" class="decision-btn opacity-60 flex flex-col items-center gap-1.5 rounded-xl border border-[#edcf91] bg-warning-soft text-[#69470c] px-2 py-3 text-[11px] font-semibold transition">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19L19 5L5 5Z"/></svg>
                         Bổ sung
                     </button>
-                    <button type="button" class="flex flex-col items-center gap-1.5 rounded-xl border border-destructive/40 bg-danger-soft text-destructive px-2 py-3 text-[11px] font-semibold transition">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M18 6L6 18M6 6l12 12"/>
-                        </svg>
+                    <button type="button" onclick="selectDecision('Rejected', this)" class="decision-btn opacity-60 flex flex-col items-center gap-1.5 rounded-xl border border-destructive/40 bg-danger-soft text-destructive px-2 py-3 text-[11px] font-semibold transition">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
                         Từ chối
                     </button>
                 </div>
 
-                <!-- Ghi chú -->
+                <!-- Ghi chú (nếu muốn truyền nội dung ghi chú, đổi name="Description" để map vào model) -->
                 <div class="mt-5 space-y-2">
                     <label class="text-[11px] font-medium text-muted-foreground">Ghi chú cho người gửi</label>
-                    <textarea rows="3" class="w-full rounded-xl border border-input bg-card/90 px-3.5 py-2 text-base shadow-[0_3px_12px_rgb(55_27_92/3%)] transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 resize-none" placeholder="Không bắt buộc"></textarea>
+                    <textarea rows="3" name="Description" class="w-full rounded-xl border border-input bg-card/90 px-3.5 py-2 text-[13px] shadow-[0_3px_12px_rgb(55_27_92/3%)] transition-all outline-none focus-visible:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/20 resize-none" placeholder="Không bắt buộc"></textarea>
                 </div>
 
-                <!-- Submit -->
+                <!-- Submit Button -->
                 <div class="mt-6">
-                    <form asp-action="Review" asp-controller="Expenses" asp-route-id="@Model.Id" method="POST">
-                        <input type="hidden" name="NewStatus" value="3" />
-                        <button type="submit" class="w-full bg-primary text-primary-foreground font-medium py-3 px-6 rounded-md hover:bg-brand-purple-deep transition-colors shadow-[0_9px_24px_rgb(91_45_170/20%)]">
-                            Phê duyệt & ghi nhận
-                        </button>
-                    </form>
+                    <button type="submit" id="mainSubmitBtn" class="w-full bg-primary text-primary-foreground font-semibold py-3 px-6 rounded-xl hover:bg-brand-purple-deep transition-all shadow-[0_9px_24px_rgb(91_45_170/20%)] hover:-translate-y-0.5">
+                        Phê duyệt & ghi nhận
+                    </button>
                 </div>
                 <p class="mt-3 text-center text-[10px] leading-4 text-muted-foreground">Quyết định này sẽ được lưu vào lịch sử giao dịch.</p>
-            </div>
+            </form>
         </aside>
-
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function selectDecision(statusValue, btnElement) {
+            // 1. Cập nhật input ẩn gửi về Controller
+            document.getElementById('NewStatusInput').value = statusValue;
+
+            // 2. Reset style của tất cả các nút
+            const allBtns = document.querySelectorAll('.decision-btn');
+            allBtns.forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-offset-2', 'ring-primary', 'ring-[#69470c]', 'ring-destructive');
+                btn.classList.add('opacity-60');
+            });
+
+            // 3. Highlight nút được chọn
+            btnElement.classList.remove('opacity-60');
+            btnElement.classList.add('ring-2', 'ring-offset-2');
+            
+            if(statusValue === 'Recorded') btnElement.classList.add('ring-primary');
+            else if(statusValue === 'NeedsMore') btnElement.classList.add('ring-[#69470c]');
+            else if(statusValue === 'Rejected') btnElement.classList.add('ring-destructive');
+
+            // 4. Cập nhật text của nút Submit chính
+            const submitBtn = document.getElementById('mainSubmitBtn');
+            if (statusValue === 'Recorded') {
+                submitBtn.innerText = 'Phê duyệt & ghi nhận';
+                submitBtn.className = "w-full bg-primary text-primary-foreground font-semibold py-3 px-6 rounded-xl hover:bg-brand-purple-deep transition-all shadow-[0_9px_24px_rgb(91_45_170/20%)] hover:-translate-y-0.5";
+            } else if (statusValue === 'NeedsMore') {
+                submitBtn.innerText = 'Yêu cầu bổ sung chứng từ';
+                submitBtn.className = "w-full bg-warning text-warning-foreground font-semibold py-3 px-6 rounded-xl hover:bg-warning/90 transition-all shadow-sm hover:-translate-y-0.5";
+            } else if (statusValue === 'Rejected') {
+                submitBtn.innerText = 'Từ chối giao dịch';
+                submitBtn.className = "w-full bg-destructive text-destructive-foreground font-semibold py-3 px-6 rounded-xl hover:bg-destructive/90 transition-all shadow-sm hover:-translate-y-0.5";
+            }
+        }
+    </script>
+}

@@ -77,4 +77,14 @@ public class ProjectsController : Controller
         if (await _projectService.UpdateProjectStatusAsync(id, status)) return RedirectToAction(nameof(Index));
         return NotFound();
     }
+    [HttpGet]
+    public async Task<IActionResult> Report(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var vm = await _projectService.GetProjectDetailsAsync(id);
+        if (vm == null) return NotFound();
+
+        return View(vm);
+    }
 }
