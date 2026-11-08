@@ -1,8 +1,15 @@
 @model Wigo.ViewModels.ExpenseListViewModel
 @using Wigo.Models.Enums
 @{
-    ViewData["Title"] = "Danh sách giao dịch";
+    // Nếu có ProjectId thì hiển thị Title là "Giao dịch", nếu không thì "Hàng chờ Thu · Chi"
+    ViewData["Title"] = Model.ProjectId > 0 ? "Giao dịch" : "Hàng chờ Thu · Chi";
     Layout = "_DashboardLayout";
+    
+    // Gửi thông tin lên Layout để render Breadcrumb có nút Back
+    if (Model.ProjectId > 0)
+    {
+        ViewBag.ProjectName = Model.ProjectName;
+    }
 }
 
 <div class="space-y-6">
@@ -10,19 +17,15 @@
     <div class="flex flex-col justify-between gap-5 border-b border-primary/10 pb-6 lg:flex-row lg:items-end">
         <div class="max-w-3xl">
             <h1 class="text-balance text-[28px] leading-tight font-semibold tracking-[-0.045em] text-brand-ink sm:text-[34px]">
-                Danh sách giao dịch
+                @ViewData["Title"]
             </h1>
             <p class="mt-2 max-w-2xl text-[13px] leading-5 text-muted-foreground">
                 Kiểm tra chứng từ trước khi ghi nhận vào sổ Thu · Chi.
             </p>
         </div>
         <div class="flex shrink-0 flex-wrap gap-2">
-            <!-- 'Tạo mới' Button (Default variant) -->
-            <a asp-action="Create" asp-controller="Expenses" class="inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all duration-200 outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 h-9 gap-1.5 px-3.5 bg-primary text-primary-foreground shadow-[0_9px_24px_rgb(91_45_170/20%)] hover:-translate-y-0.5 hover:bg-brand-purple-deep hover:shadow-[0_12px_30px_rgb(55_27_92/24%)]">
-                Tạo mới
-            </a>
-            <!-- 'Xuất danh sách' Button (Outline variant) -->
-            <button class="inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all duration-200 outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 h-9 gap-1.5 px-3.5 border-primary/16 bg-card/85 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-secondary hover:text-secondary-foreground text-foreground">
+            <!-- 'Xuất danh sách' Button -->
+            <button class="inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all duration-200 outline-none select-none focus-visible:border-ring h-9 gap-1.5 px-3.5 border-primary/16 bg-card/85 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-secondary hover:text-secondary-foreground text-foreground">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1.5 size-4 shrink-0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
                 Xuất danh sách
             </button>
@@ -30,26 +33,26 @@
     </div>
 
     <!-- Filters Bar -->
-    <div class="mt-6 flex flex-col gap-3 rounded-lg border bg-card p-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="mt-6 flex flex-col gap-3 rounded-xl border bg-card p-3 lg:flex-row lg:items-center lg:justify-between">
         <!-- Search Input -->
         <div class="relative flex-1 lg:max-w-md">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" placeholder="Tìm mã, nội dung, người gửi, nguồn tài trợ..." class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring pl-9" />
+            <input type="text" placeholder="Tìm mã, nội dung, người gửi, nguồn tài trợ..." class="flex h-9 w-full rounded-md border-0 bg-transparent px-3 py-1 text-[13px] shadow-none transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 pl-9" />
         </div>
         
         <!-- Filter Chips -->
         <div class="flex flex-wrap gap-2">
             <div class="flex rounded-lg bg-muted/60 p-1">
                 <button class="rounded-md px-3 py-1.5 text-xs font-semibold bg-card text-primary shadow-sm">Tất cả</button>
-                <button class="rounded-md px-3 py-1.5 text-xs font-semibold text-muted-foreground">Thu</button>
-                <button class="rounded-md px-3 py-1.5 text-xs font-semibold text-muted-foreground">Chi</button>
+                <button class="rounded-md px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted/80">Thu</button>
+                <button class="rounded-md px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted/80">Chi</button>
             </div>
-            <div class="flex gap-1 overflow-x-auto">
-                <button class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition bg-secondary text-primary">Mọi trạng thái</button>
-                <button class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Chờ duyệt</button>
-                <button class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Cần bổ sung</button>
-                <button class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Đã ghi nhận</button>
-                <button class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Từ chối</button>
+            <div class="flex gap-1 overflow-x-auto p-1">
+                <button class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition bg-brand-lavender text-primary">Mọi trạng thái</button>
+                <button class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Chờ duyệt</button>
+                <button class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Cần bổ sung</button>
+                <button class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Đã ghi nhận</button>
+                <button class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Từ chối</button>
             </div>
         </div>
     </div>
@@ -59,14 +62,14 @@
         <table class="w-full caption-bottom text-sm">
             <thead class="bg-[#faf9f7] [&_tr]:border-b">
                 <tr class="border-b transition-colors hover:bg-[#faf9f7]">
-                    <th class="h-10 px-5 text-left align-middle text-[11px] font-medium text-muted-foreground uppercase">Mã / Ngày</th>
-                    <th class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground uppercase">Giao dịch</th>
-                    <th class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground uppercase">Loại</th>
-                    <th class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground uppercase">Người gửi</th>
-                    <th class="h-10 px-4 text-right align-middle text-[11px] font-medium text-muted-foreground uppercase">Số tiền</th>
-                    <th class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground uppercase">Chứng từ</th>
-                    <th class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground uppercase">Trạng thái</th>
-                    <th class="h-10 px-5 text-right align-middle text-[11px] font-medium text-muted-foreground uppercase">Hành động</th>
+                    <th class="h-10 px-5 text-left align-middle text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">Mã / Ngày</th>
+                    <th class="h-10 px-4 text-left align-middle text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">Giao dịch</th>
+                    <th class="h-10 px-4 text-center align-middle text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">Loại</th>
+                    <th class="h-10 px-4 text-left align-middle text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">Người gửi</th>
+                    <th class="h-10 px-4 text-right align-middle text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">Số tiền</th>
+                    <th class="h-10 px-4 text-center align-middle text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">Chứng từ</th>
+                    <th class="h-10 px-4 text-left align-middle text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">Trạng thái</th>
+                    <th class="h-10 px-5 text-right align-middle text-[10px] font-semibold tracking-wider text-muted-foreground uppercase"></th>
                 </tr>
             </thead>
             <tbody class="[&_tr:last-child]:border-0">
@@ -75,8 +78,8 @@
                     <tr>
                         <td colspan="8">
                             <div class="grid place-items-center py-16 text-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                                <p class="mt-3 text-sm font-semibold text-brand-ink">Không tìm thấy giao dịch</p>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground mb-3"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                <p class="text-sm font-semibold text-brand-ink">Không tìm thấy giao dịch</p>
                                 <p class="mt-1 text-xs text-muted-foreground">Thử đổi từ khóa hoặc bộ lọc.</p>
                             </div>
                         </td>
@@ -86,79 +89,55 @@
                 {
                     @foreach (var item in Model.Expenses)
                     {
-                        <tr class="h-[72px] border-b transition-colors hover:bg-muted/50">
+                        <tr class="h-[72px] border-b transition-colors hover:bg-muted/50 cursor-pointer" onclick="window.location.href='@Url.Action("Details", "Expenses", new { id = item.Id })'">
                             <td class="px-5 align-middle">
-                                <a asp-action="Details" asp-controller="Expenses" asp-route-id="@item.Id" class="text-left block">
-                                    <strong class="block text-xs text-primary">@item.Id</strong>
-                                    <span class="mt-1 block text-[11px] text-muted-foreground">@item.CreatedDateFormatted</span>
-                                </a>
+                                <strong class="block text-xs font-semibold text-brand-ink">UII-@item.Id.ToString("D4")</strong>
+                                <span class="mt-1 block text-[11px] text-muted-foreground">@item.CreatedDate.ToString("dd/MM")</span>
                             </td>
                             <td class="px-4 align-middle">
-                                <a asp-action="Details" asp-controller="Expenses" asp-route-id="@item.Id" class="text-left block">
-                                    <strong class="block text-sm text-brand-ink hover:text-primary truncate max-w-[200px]">@(string.IsNullOrEmpty(item.Description) ? item.ProjectName : item.Description)</strong>
-                                    <span class="mt-1 block text-[11px] text-muted-foreground">@item.ProjectName</span>
-                                </a>
+                                <strong class="block text-[13px] font-semibold text-brand-ink hover:text-primary truncate max-w-[200px]">@item.Description</strong>
+                                <span class="mt-1 block text-[11px] text-muted-foreground">Hạng mục chưa phân loại</span>
                             </td>
-                            <td class="px-4 align-middle">
+                            <td class="px-4 align-middle text-center">
                                 @if (item.Amount > 0)
                                 {
-                                    <span class="inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-[10px] font-medium whitespace-nowrap border-success/20 bg-success-soft text-success">Thu</span>
+                                    <span class="inline-flex h-5 w-fit items-center justify-center rounded-full border px-2 py-0.5 text-[10px] font-medium border-success/20 bg-success-soft text-success">Thu</span>
                                 }
                                 else
                                 {
-                                    <span class="inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-[10px] font-medium whitespace-nowrap border-brand-orange/25 bg-brand-cream text-[#8c520b]">Chi</span>
+                                    <span class="inline-flex h-5 w-fit items-center justify-center rounded-full border px-2 py-0.5 text-[10px] font-medium border-brand-orange/25 bg-brand-cream text-[#8c520b]">Chi</span>
                                 }
                             </td>
                             <td class="px-4 align-middle">
-                                <p class="text-sm">@item.ProjectName</p>
+                                <p class="text-[13px] font-medium text-brand-ink">Nguyễn Minh Anh</p>
+                                <p class="mt-0.5 text-[11px] text-muted-foreground">Nhà tài trợ ẩn danh</p>
                             </td>
-                            <td class="px-4 align-middle text-right text-sm font-semibold @(item.Amount > 0 ? "text-success" : "text-brand-ink")">
+                            <td class="px-4 align-middle text-right text-[13px] font-semibold @(item.Amount > 0 ? "text-success" : "text-brand-ink")">
                                 @(item.Amount > 0 ? "+" : "−")@String.Format("{0:N0} ₫", Math.Abs(item.Amount))
                             </td>
-                            <td class="px-4 align-middle">
-                                <div class="flex gap-1">
-                                    <span class="inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border border-border px-2 py-0.5 text-[10px] font-medium whitespace-nowrap text-foreground bg-transparent">PDF</span>
-                                </div>
+                            <td class="px-4 align-middle text-center">
+                                <span class="text-[10px] font-medium text-muted-foreground border rounded-md px-1.5 py-0.5">CK</span>
                             </td>
                             <td class="px-4 align-middle">
                                 @if (item.Status == ExpenseStatus.Pending)
                                 {
-                                    <span class="inline-flex h-6 items-center justify-center rounded-md border px-2 text-[11px] font-semibold border-[#ddd8cf] bg-[#f3f1ed] text-[#625c53]">Chờ duyệt</span>
+                                    <span class="inline-flex h-6 items-center justify-center rounded-full border px-2.5 text-[10px] font-medium border-[#ddd8cf] bg-[#f3f1ed] text-[#625c53]">Chờ duyệt</span>
                                 }
                                 else if (item.Status == ExpenseStatus.NeedsMore)
                                 {
-                                    <span class="inline-flex h-6 items-center justify-center rounded-md border px-2 text-[11px] font-semibold border-[#efcf8f] bg-warning-soft text-warning">Cần bổ sung</span>
+                                    <span class="inline-flex h-6 items-center justify-center rounded-full border px-2.5 text-[10px] font-medium border-warning/30 bg-warning-soft text-warning">Cần bổ sung</span>
                                 }
                                 else if (item.Status == ExpenseStatus.Recorded)
                                 {
-                                    <span class="inline-flex h-6 items-center justify-center rounded-md border px-2 text-[11px] font-semibold border-[#bbdfd1] bg-success-soft text-success">Đã ghi nhận</span>
+                                    <span class="inline-flex h-6 items-center justify-center rounded-full border px-2.5 text-[10px] font-medium border-success/20 bg-success-soft text-success">Đã ghi nhận</span>
                                 }
                                 else
                                 {
-                                    <span class="inline-flex h-6 items-center justify-center rounded-md border px-2 text-[11px] font-semibold border-[#eabfc3] bg-danger-soft text-destructive">Từ chối</span>
+                                    <span class="inline-flex h-6 items-center justify-center rounded-full border px-2.5 text-[10px] font-medium border-danger/20 bg-danger-soft text-danger">Từ chối</span>
                                 }
                             </td>
                             <td class="px-5 align-middle text-right">
-                                <div class="flex items-center justify-end gap-3">
-                                    <a asp-action="Details" asp-controller="Expenses" asp-route-id="@item.Id" class="text-[11px] font-medium text-primary hover:underline">Chi tiết</a>
-                                    
-                                    @if ((int)item.Status == 1)
-                                    {
-                                        <form asp-action="Review" asp-controller="Expenses" method="POST" asp-route-id="@item.Id" class="inline m-0 p-0">
-                                            <button type="submit" class="text-[11px] font-medium text-brand-ink hover:underline">Duyệt</button>
-                                        </form>
-                                    }
-                                    else if ((int)item.Status == 2)
-                                    {
-                                        <form asp-action="Edit" asp-controller="Expenses" method="POST" asp-route-id="@item.Id" class="inline m-0 p-0">
-                                            <button type="submit" class="text-[11px] font-medium text-brand-ink hover:underline">Sửa</button>
-                                        </form>
-                                    }
-
-                                    <form asp-action="Delete" asp-controller="Expenses" method="POST" asp-route-id="@item.Id" class="inline m-0 p-0">
-                                        <button type="submit" class="text-[11px] font-medium text-destructive hover:underline">Xóa</button>
-                                    </form>
-                                </div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground hover:text-brand-ink inline-block"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
                             </td>
                         </tr>
                     }

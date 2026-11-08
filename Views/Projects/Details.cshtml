@@ -92,144 +92,129 @@
     </div>
 </div>
 
-<!-- Thống kê (Metrics) -->
-<section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <!-- Tổng ngân sách -->
-    <article
-        class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
-        <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-purple"></span>
-        <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Tổng ngân sách</p>
-        <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@Model.Budget.ToString("N0")₫
-        </p>
-        <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@Model.FundingSourcesCount nguồn tài trợ</p>
-    </article>
 
-    <!-- Đã chi được duyệt -->
-    <article
-        class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
-        <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-success"></span>
-        <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Đã chi được duyệt</p>
-        <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@Model.Spent.ToString("N0")₫
-        </p>
-        <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@Model.RecordedCount khoản đã ghi nhận</p>
-    </article>
+@if (Model.Status == ProjectStatus.Preparing)
+{
+    <!-- Empty State cho Dự án đang chuẩn bị (image_ec357a.jpg) -->
+    <div
+        class="mt-12 flex flex-col items-center justify-center rounded-2xl border border-dashed border-primary/20 bg-card/40 py-20 text-center shadow-sm">
+        <div class="grid h-12 w-12 place-items-center rounded-xl bg-brand-lavender text-primary mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="M2 15h10" />
+                <path d="m9 18 3-3-3-3" />
+            </svg>
+        </div>
+        <h3 class="text-base font-semibold text-brand-ink">Chưa có hạng mục ngân sách</h3>
+        <p class="mt-1 text-[13px] text-muted-foreground">Tạo hạng mục và chọn nguồn tài trợ cho từng khoản chi.</p>
+        <div class="mt-6 flex items-center gap-4">
+            <button class="text-[13px] font-semibold text-muted-foreground hover:text-brand-ink transition-colors">Để
+                sau</button>
+                <a asp-action="Budget" asp-route-id="@Model.Id"
+                   class="inline-flex shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-[0_9px_24px_rgb(91_45_170/20%)] hover:-translate-y-0.5 hover:bg-brand-purple-deep h-10 gap-2 px-5 text-[13px] font-semibold transition-all">
+                    Thiết lập ngân sách
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    }
+else
+    {
 
-    <!-- Ngân sách còn lại -->
-    <article
-        class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
-        <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-purple"></span>
-        <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Ngân sách còn lại</p>
-        <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@((Model.Budget -
-                        Model.Spent).ToString("N0"))₫</p>
-            <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@(Model.Budget > 0 ? Math.Round(((Model.Budget -
-                            Model.Spent) / Model.Budget) * 100) : 0)% tổng quỹ</p>
-            </article>
-
-            <!-- Chờ quyết định -->
+        <!-- Thống kê (Metrics) -->
+        <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <!-- Tổng ngân sách -->
             <article
                 class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
-                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-orange"></span>
-                <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Chờ quyết định</p>
-                <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@Model.PendingCount khoản</p>
-                <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">Cần bạn kiểm tra</p>
+                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-purple"></span>
+                <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Tổng ngân sách</p>
+                <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@Model.Budget.ToString("N0")₫
+                </p>
+                <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@Model.FundingSourcesCount nguồn tài trợ</p>
             </article>
-        </section>
 
-        <!-- Nguồn tài trợ thẻ ngang -->
-        <section
-            class="mt-4 flex flex-col justify-between gap-4 rounded-2xl border border-primary/10 bg-card/80 px-5 py-4 shadow-[0_10px_28px_rgb(55_27_92/5%)] sm:flex-row sm:items-center">
-            <div class="flex items-start gap-3">
-                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-lavender text-primary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="20" height="14" x="2" y="5" rx="2" />
-                        <line x1="2" x2="22" y1="10" y2="10" />
-                    </svg>
-                </span>
-                <div>
-                    <p class="text-sm font-semibold text-brand-ink">Nguồn tài trợ</p>
-                    <div class="mt-2 flex flex-wrap gap-2">
-                        @foreach (var source in Model.FundingSources)
-                        {
-                            <span
-                            class="inline-flex items-center justify-center rounded-full border px-2 py-0.5 text-[10px] font-medium border-primary/15 bg-secondary/60 text-primary">@source.Name</span>
-                        }
-                    </div>
-                </div>
-            </div>
-            <a asp-action="Budget" asp-route-id="@Model.Id"
-               class="inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-sm font-semibold h-8 gap-1 px-2.5 border-primary/16 bg-card/85 hover:bg-secondary text-foreground text-[0.8rem]">
-                Xem phân bổ nguồn
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-1">
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                </svg>
-            </a>
-        </section>
+            <!-- Đã chi được duyệt -->
+            <article
+                class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
+                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-success"></span>
+                <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Đã chi được duyệt</p>
+                <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@Model.Spent.ToString("N0")₫
+                </p>
+                <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@Model.RecordedCount khoản đã ghi nhận</p>
+            </article>
 
-        <!-- Nội dung dưới (Hạng mục & Chờ duyệt) -->
-        <div class="mt-9">
-            <!-- Chi theo hạng mục -->
-            <section>
-                <div class="flex items-end justify-between gap-4">
-                    <div>
-                        <h2 class="text-[18px] font-semibold tracking-[-0.03em] text-brand-ink">Chi theo hạng mục</h2>
-                        <p class="mt-1 text-xs leading-5 text-muted-foreground">Chỉ gồm các khoản đã ghi nhận.</p>
+            <!-- Ngân sách còn lại -->
+            <article
+                class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
+                <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-purple"></span>
+                <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Ngân sách còn lại</p>
+                <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@((Model.Budget -
+                                            Model.Spent).ToString("N0"))₫</p>
+                    <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@(Model.Budget > 0 ? Math.Round(((Model.Budget -
+                                                    Model.Spent) / Model.Budget) * 100) : 0)% tổng quỹ</p>
+                    </article>
+
+                    <!-- Chờ quyết định -->
+                    <article
+                        class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
+                        <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-orange"></span>
+                        <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Chờ quyết định</p>
+                        <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@Model.PendingCount khoản</p>
+                        <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">Cần bạn kiểm tra</p>
+                    </article>
+                </section>
+
+                <!-- Nguồn tài trợ thẻ ngang -->
+                <section
+                    class="mt-4 flex flex-col justify-between gap-4 rounded-2xl border border-primary/10 bg-card/80 px-5 py-4 shadow-[0_10px_28px_rgb(55_27_92/5%)] sm:flex-row sm:items-center">
+                    <div class="flex items-start gap-3">
+                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-lavender text-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="14" x="2" y="5" rx="2" />
+                                <line x1="2" x2="22" y1="10" y2="10" />
+                            </svg>
+                        </span>
+                        <div>
+                            <p class="text-sm font-semibold text-brand-ink">Nguồn tài trợ</p>
+                            <div class="mt-2 flex flex-wrap gap-2">
+                                @foreach (var source in Model.FundingSources)
+                                {
+                                    <span
+                                    class="inline-flex items-center justify-center rounded-full border px-2 py-0.5 text-[10px] font-medium border-primary/15 bg-secondary/60 text-primary">@source.Name</span>
+                                }
+                            </div>
+                        </div>
                     </div>
                     <a asp-action="Budget" asp-route-id="@Model.Id"
-                       class="inline-flex items-center justify-center text-[0.8rem] font-semibold hover:text-foreground h-8 px-2.5 hover:bg-muted text-muted-foreground rounded-[12px]">
-                        Chi tiết
+                       class="inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-sm font-semibold h-8 gap-1 px-2.5 border-primary/16 bg-card/85 hover:bg-secondary text-foreground text-[0.8rem]">
+                        Xem phân bổ nguồn
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
                              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-1">
                             <path d="M5 12h14" />
                             <path d="m12 5 7 7-7 7" />
                         </svg>
                     </a>
-                </div>
-                <div class="mt-4 overflow-hidden rounded-lg border bg-card">
-                    @foreach (var cat in Model.Categories)
-                    {
-                        var percent = cat.Total > 0 ? (int)Math.Round((cat.Spent / cat.Total) * 100) : 0;
-                        <div class="px-5 py-4 border-b last:border-b-0">
-                            <div class="flex items-end justify-between gap-4">
-                                <div>
-                                    <p class="text-sm font-semibold text-brand-ink">@cat.Name</p>
-                                    <p class="money mt-1 text-[11px] text-muted-foreground">@cat.Spent.ToString("N0") /
-                                        @cat.Total.ToString("N0")</p>
-                                    </div>
-                                    <p class="money text-sm font-semibold @(percent >= 85 ? "text-warning" : "text-brand-ink")">
-                                        @percent%</p>
-                                    </div>
-                                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
-                                        <div class="h-full rounded-full transition-all duration-500"
-                                             style="width: @(percent > 100 ? 100 : percent)%; background-color: @cat.ColorHex;"></div>
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                    </section>
+                </section>
 
-                    <!-- Check trùng file -->
-                    <div
-                        class="mt-4 flex flex-col justify-between gap-4 rounded-xl border border-success/15 bg-success-soft/60 p-4 sm:flex-row sm:items-center">
-                        <div class="flex items-start gap-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                 class="mt-0.5 shrink-0 text-success">
-                                <path
-                                d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-                                <path d="m9 12 2 2 4-4" />
-                            </svg>
+                <!-- Nội dung dưới (Hạng mục & Chờ duyệt) -->
+                <div class="mt-9">
+                    <!-- Chi theo hạng mục -->
+                    <section>
+                        <div class="flex items-end justify-between gap-4">
                             <div>
-                                <p class="text-xs font-semibold text-success">Kiểm tra file trùng đang bật</p>
-                                <p class="mt-1 text-[11px] leading-5 text-muted-foreground">File trùng hoàn toàn với chứng từ đã nộp sẽ
-                                    bị từ chối.</p>
-                                </div>
+                                <h2 class="text-[18px] font-semibold tracking-[-0.03em] text-brand-ink">Chi theo hạng mục</h2>
+                                <p class="mt-1 text-xs leading-5 text-muted-foreground">Chỉ gồm các khoản đã ghi nhận.</p>
                             </div>
-                            <a asp-action="Expenses" asp-route-id="@Model.Id"
-                               class="inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-[0.8rem] font-semibold h-8 px-2.5 border-primary/16 bg-card text-foreground hover:bg-secondary">
-                                Mở danh sách chờ
+                            <a asp-action="Budget" asp-route-id="@Model.Id"
+                               class="inline-flex items-center justify-center text-[0.8rem] font-semibold hover:text-foreground h-8 px-2.5 hover:bg-muted text-muted-foreground rounded-[12px]">
+                                Chi tiết
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
                                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-1">
                                     <path d="M5 12h14" />
@@ -237,56 +222,107 @@
                                 </svg>
                             </a>
                         </div>
+                        <div class="mt-4 overflow-hidden rounded-lg border bg-card">
+                            @foreach (var cat in Model.Categories)
+                            {
+                                var percent = cat.Total > 0 ? (int)Math.Round((cat.Spent / cat.Total) * 100) : 0;
+                                <div class="px-5 py-4 border-b last:border-b-0">
+                                    <div class="flex items-end justify-between gap-4">
+                                        <div>
+                                            <p class="text-sm font-semibold text-brand-ink">@cat.Name</p>
+                                            <p class="money mt-1 text-[11px] text-muted-foreground">@cat.Spent.ToString("N0") /
+                                                @cat.Total.ToString("N0")</p>
+                                            </div>
+                                            <p class="money text-sm font-semibold @(percent >= 85 ? "text-warning" : "text-brand-ink")">
+                                                @percent%</p>
+                                            </div>
+                                            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+                                                <div class="h-full rounded-full transition-all duration-500"
+                                                     style="width: @(percent > 100 ? 100 : percent)%; background-color: @cat.ColorHex;"></div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </section>
 
-                        <!-- Hàng chờ duyệt list -->
-                        <section class="mt-10">
-                            <div class="flex items-end justify-between gap-4">
-                                <h2 class="text-[18px] font-semibold tracking-[-0.03em] text-brand-ink">Chờ duyệt</h2>
-                                <a asp-action="Expenses" asp-route-id="@Model.Id"
-                                   class="inline-flex items-center text-[0.8rem] font-semibold hover:text-foreground h-8 px-2.5 hover:bg-muted text-muted-foreground rounded-[12px]">
-                                    Xem tất cả
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-1">
-                                        <path d="M5 12h14" />
-                                        <path d="m12 5 7 7-7 7" />
+                            <!-- Check trùng file -->
+                            <div
+                                class="mt-4 flex flex-col justify-between gap-4 rounded-xl border border-success/15 bg-success-soft/60 p-4 sm:flex-row sm:items-center">
+                                <div class="flex items-start gap-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                         class="mt-0.5 shrink-0 text-success">
+                                        <path
+                                        d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                                        <path d="m9 12 2 2 4-4" />
                                     </svg>
-                                </a>
-                            </div>
-                            <div class="mt-4 overflow-hidden rounded-lg border bg-card">
-                                @foreach (var exp in Model.PendingExpenses)
-                                {
-                                    <a asp-controller="Expenses" asp-action="Details" asp-route-id="@exp.Id"
-                                       class="grid w-full gap-3 px-5 py-4 text-left transition hover:bg-[#faf8fc] sm:grid-cols-[100px_minmax(0,1fr)_150px_120px_20px] sm:items-center border-b last:border-b-0">
-                                        <span class="text-xs font-semibold text-muted-foreground">@exp.Id</span>
-                                        <span>
-                                            <strong class="block text-sm text-brand-ink">@exp.Title</strong>
-                                            <span class="mt-1 block text-[11px] text-muted-foreground">@exp.Submitter · Vừa xong</span>
-                                        </span>
-                                        <strong class="money text-sm">@exp.Amount.ToString("N0")₫</strong>
-                    
-                                        @if (exp.Status == "pending")
-                                        {
-                                            <span
-                                                class="inline-flex h-6 rounded-md px-2 text-[11px] font-semibold items-center justify-center border border-[#ddd8cf] bg-[#f3f1ed] text-[#625c53]">Chờ
-                                                duyệt</span>
-                                            } else if (exp.Status == "needs_more")
-                                            {
-                                                <span
-                                                    class="inline-flex h-6 rounded-md px-2 text-[11px] font-semibold items-center justify-center border border-[#efcf8f] bg-warning-soft text-warning">Cần
-                                                    bổ sung</span>
-                                                }
-
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                                     class="hidden text-muted-foreground sm:block">
-                                                    <path d="m9 18 6-6-6-6" />
-                                                </svg>
-                                            </a>
-                                        }
-                                        @if (!Model.PendingExpenses.Any())
-                                        {
-                                            <div class="p-8 text-center text-sm text-muted-foreground">Không có khoản giao dịch nào đang chờ.</div>
-                                        }
+                                    <div>
+                                        <p class="text-xs font-semibold text-success">Kiểm tra file trùng đang bật</p>
+                                        <p class="mt-1 text-[11px] leading-5 text-muted-foreground">File trùng hoàn toàn với chứng từ đã nộp sẽ
+                                            bị từ chối.</p>
+                                        </div>
                                     </div>
-                                </section>
-                            </div>
+                                    <a asp-action="Expenses" asp-route-id="@Model.Id"
+                                       class="inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-[0.8rem] font-semibold h-8 px-2.5 border-primary/16 bg-card text-foreground hover:bg-secondary">
+                                        Mở danh sách chờ
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-1">
+                                            <path d="M5 12h14" />
+                                            <path d="m12 5 7 7-7 7" />
+                                        </svg>
+                                    </a>
+                                </div>
+
+                                <!-- Hàng chờ duyệt list -->
+                                <section class="mt-10">
+                                    <div class="flex items-end justify-between gap-4">
+                                        <h2 class="text-[18px] font-semibold tracking-[-0.03em] text-brand-ink">Chờ duyệt</h2>
+                                        <a asp-action="Expenses" asp-route-id="@Model.Id"
+                                           class="inline-flex items-center text-[0.8rem] font-semibold hover:text-foreground h-8 px-2.5 hover:bg-muted text-muted-foreground rounded-[12px]">
+                                            Xem tất cả
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-1">
+                                                <path d="M5 12h14" />
+                                                <path d="m12 5 7 7-7 7" />
+                                            </svg>
+                                        </a>
+                                    </div>
+                                    <div class="mt-4 overflow-hidden rounded-lg border bg-card">
+                                        @foreach (var exp in Model.PendingExpenses)
+                                        {
+                                            <a asp-controller="Expenses" asp-action="Details" asp-route-id="@exp.Id"
+                                               class="grid w-full gap-3 px-5 py-4 text-left transition hover:bg-[#faf8fc] sm:grid-cols-[100px_minmax(0,1fr)_150px_120px_20px] sm:items-center border-b last:border-b-0">
+                                                <span class="text-xs font-semibold text-muted-foreground">@exp.Id</span>
+                                                <span>
+                                                    <strong class="block text-sm text-brand-ink">@exp.Title</strong>
+                                                    <span class="mt-1 block text-[11px] text-muted-foreground">@exp.Submitter · Vừa xong</span>
+                                                </span>
+                                                <strong class="money text-sm">@exp.Amount.ToString("N0")₫</strong>
+                    
+                                                @if (exp.Status == "pending")
+                                                {
+                                                    <span
+                                                        class="inline-flex h-6 rounded-md px-2 text-[11px] font-semibold items-center justify-center border border-[#ddd8cf] bg-[#f3f1ed] text-[#625c53]">Chờ
+                                                        duyệt</span>
+                                                    } else if (exp.Status == "needs_more")
+                                                    {
+                                                        <span
+                                                            class="inline-flex h-6 rounded-md px-2 text-[11px] font-semibold items-center justify-center border border-[#efcf8f] bg-warning-soft text-warning">Cần
+                                                            bổ sung</span>
+                                                        }
+
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                             class="hidden text-muted-foreground sm:block">
+                                                            <path d="m9 18 6-6-6-6" />
+                                                        </svg>
+                                                    </a>
+                                                }
+                                                @if (!Model.PendingExpenses.Any())
+                                                {
+                                                    <div class="p-8 text-center text-sm text-muted-foreground">Không có khoản giao dịch nào đang chờ.</div>
+                                                }
+                                            </div>
+                                        </section>
+                                    </div>
+                                }
