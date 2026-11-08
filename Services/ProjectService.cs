@@ -65,8 +65,7 @@ public class ProjectService : IProjectService
             Description = project.Description,
             Budget = project.Budget,
             Status = project.Status,
-            StatusLabel = project.Status == ProjectStatus.Active ? "Hoạt động" : project.Status == ProjectStatus.Preparing ? "Đang chuẩn bị" : project.Status == ProjectStatus.Closed ? "Đã đóng" : "Không xác định",
-            CreatedDateFormatted = project.CreatedDate.ToString("dd/MM/yyyy"),
+            CreatedDate = project.CreatedDate,
             UsedBudget = project.Expenses.Sum(e => e.Amount),
             Expenses = project.Expenses.Select(e => new PublicExpenseViewModel
             {
@@ -74,15 +73,14 @@ public class ProjectService : IProjectService
                 Description = e.Description ?? string.Empty,
                 Amount = e.Amount,
                 Currency = e.Currency,
-                StatusLabel = e.Status == ExpenseStatus.Pending ? "Đang chờ" : e.Status == ExpenseStatus.NeedsMore ? "Cần bổ sung" : e.Status == ExpenseStatus.Recorded ? "Đã ghi" : e.Status == ExpenseStatus.Rejected ? "Bị từ chối" : "Không xác định",
-                CreatedDateFormatted = e.CreatedDate.ToString("dd/MM/yyyy")
+                Status = e.Status,
+                CreatedDate = e.CreatedDate
             }).ToList(),
             TrackingToken = primaryToken
         };
 
         return vm;
     }
-
     public async Task<ProjectCreateViewModel> GetProjectForCreateAsync()
     {
         return await Task.FromResult(new ProjectCreateViewModel());

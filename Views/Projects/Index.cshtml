@@ -1,194 +1,199 @@
 @model Wigo.ViewModels.ProjectListIndexViewModel
 @using Wigo.Models.Enums
 @{
-    ViewData["Title"] = "Dự án";
+    ViewData["Title"] = "Tất cả dự án";
     Layout = "_DashboardLayout";
-    var activeCount = Model.Projects.Count(p => p.Status == ProjectStatus.Active);
-    var preparingCount = Model.Projects.Count(p => p.Status == ProjectStatus.Preparing);
-    var archivedCount = Model.Projects.Count(p => p.Status == ProjectStatus.Closed);
-    var totalProjects = Model.Projects.Count;
-    var pendingCount = Model.Projects.Sum(p => p.ExpenseCount);
-    var statusText = $"{activeCount} đang chạy · {archivedCount} đã lưu trữ";
+
+    var activeProjects = Model.Projects.Where(p => p.Status != ProjectStatus.Closed).ToList();
+    var archivedProjects = Model.Projects.Where(p => p.Status == ProjectStatus.Closed).ToList();
 }
 
-<div class="space-y-6">
-
-    <!-- PageHeading -->
+<div class="space-y-8">
+    <!-- Header -->
     <div class="flex flex-col justify-between gap-5 border-b border-primary/10 pb-6 lg:flex-row lg:items-end">
-        <div class="max-w-3xl">
-            <p class="eyebrow mb-2 text-primary">Cập nhật 29/08/2026 · 10:12</p>
-            <h1 class="text-balance text-[28px] leading-tight font-semibold tracking-[-0.045em] text-brand-ink sm:text-[34px]">Dự án</h1>
-            <p class="mt-2 max-w-2xl text-[13px] leading-5 text-muted-foreground">@statusText</p>
+        <div>
+            <p class="eyebrow mb-2 text-muted-foreground uppercase text-[10px] font-bold tracking-[0.05em]">Cập nhật @DateTime.Now.ToString("dd/MM/yyyy · HH:mm")</p>
+            <h1 class="text-balance text-[28px] leading-tight font-semibold tracking-[-0.045em] text-brand-ink sm:text-[34px]">
+                Dự án
+            </h1>
+            <p class="mt-2 text-[13px] leading-5 text-muted-foreground">
+                @activeProjects.Count đang chạy · @archivedProjects.Count đã lưu trữ
+            </p>
         </div>
         <div class="flex shrink-0 flex-wrap gap-2">
-            <a asp-action="Create" asp-controller="Projects" class="bg-primary text-primary-foreground shadow-[0_9px_24px_rgb(91_45_170/20%)] hover:-translate-y-0.5 hover:bg-brand-purple-deep hover:shadow-[0_12px_30px_rgb(55_27_92/24%)] h-11 gap-2 px-4">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline-block align-middle"><path d="M12 5v14M5 12h14"/></svg> Tạo dự án mới
+            <button class="inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all h-9 gap-1.5 px-3.5 border-primary/16 bg-card/85 hover:-translate-y-0.5 hover:bg-secondary text-foreground">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                Hồ sơ công khai
+            </button>
+            <a asp-action="Create" asp-controller="Projects" class="inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all h-9 gap-1.5 px-3.5 bg-primary text-primary-foreground shadow-[0_9px_24px_rgb(91_45_170/20%)] hover:-translate-y-0.5 hover:bg-brand-purple-deep">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                Tạo dự án mới
             </a>
         </div>
     </div>
 
-    <!-- Metric cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <!-- Thống kê (Metrics) -->
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
             <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-purple"></span>
             <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Tài trợ đã nhận (2026)</p>
-            <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@String.Format("{0:N0} ₫", Model.TotalBudget)</p>
-            <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">Từ 6 nguồn tài trợ</p>
+            <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@Model.TotalBudget.ToString("N0")₫</p>
+            <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">Từ các nguồn tài trợ</p>
         </article>
         <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
             <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-success"></span>
             <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Đã chi được duyệt</p>
-            <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@String.Format("{0:N0} ₫", Model.TotalAllocated)</p>
-            <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@(activeCount + preparingCount) khoản đã ghi nhận</p>
-        </article>
-        <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
-            <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-purple"></span>
-            <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Dự án đang chạy</p>
-            <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@totalProjects</p>
-            <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@(Model.Projects.Count(p => p.UsedBudget > 0) >= totalProjects ? "Hoàn thành" : "Chưa dùng")</p>
+            <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@Model.TotalAllocated.ToString("N0")₫</p>
+            <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">Đã trừ vào số dư</p>
         </article>
         <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
             <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-orange"></span>
+            <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Dự án đang chạy</p>
+            <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">@activeProjects.Count dự án</p>
+            <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">@((Model.TotalBudget - Model.TotalAllocated).ToString("N0"))₫ chưa giải ngân</p>
+        </article>
+        <article class="lift-card relative overflow-hidden rounded-2xl border border-primary/10 bg-card/90 px-5 py-5 shadow-[0_14px_36px_rgb(55_27_92/7%)]">
+            <span class="absolute inset-x-5 top-0 h-1 rounded-b-full bg-brand-purple"></span>
             <p class="text-[10px] font-bold tracking-[0.065em] text-muted-foreground uppercase">Tỷ lệ đủ chứng từ</p>
             <p class="money mt-2 text-[24px] font-semibold tracking-[-0.04em] text-brand-ink">98%</p>
-            <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">6 khoản cần bổ sung</p>
+            <p class="mt-1.5 text-[11px] leading-4 text-muted-foreground">Hệ thống đo lường</p>
         </article>
-    </div>
+    </section>
 
-    <!-- Pending transactions card -->
-    <div class="warm-gradient mt-3 flex items-start gap-3 rounded-2xl border border-brand-orange/15 px-4 py-3 text-[11px] leading-5 text-[#6b3a08]">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 mt-0.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        <p>Giao dịch chờ xử lý: @pendingCount khoản</p>
-    </div>
-
-    <!-- SectionHeading -->
-    <div class="flex items-end justify-between gap-4">
-        <div>
-            <h2 class="text-[18px] font-semibold tracking-[-0.03em] text-brand-ink">Danh sách dự án</h2>
+    <!-- Alert Giao dịch chờ xử lý -->
+    <div class="flex flex-col justify-between gap-4 rounded-xl border border-warning/20 bg-warning-soft/40 p-4 sm:flex-row sm:items-center">
+        <div class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0 text-warning"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div>
+                <p class="text-xs font-semibold text-warning">Giao dịch chờ xử lý</p>
+                <p class="mt-1 text-[11px] leading-5 text-warning/80">Có giao dịch đang chờ duyệt trong các dự án của bạn.</p>
+            </div>
         </div>
-        <div class="flex items-center gap-2">
-            <a asp-action="Create" asp-controller="Projects" class="btn btn-outline btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline-block align-middle"><path d="M12 5v14M5 12h14"/></svg> Bộ lọc</a>
+        <a asp-action="Index" asp-controller="Expenses" class="inline-flex shrink-0 items-center justify-center text-[11px] font-semibold text-warning hover:underline">
+            Mở danh sách chờ <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ml-1"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+    </div>
+
+    <!-- Danh sách dự án (Đang chạy) -->
+    <section>
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-[15px] font-semibold text-brand-ink">Danh sách dự án</h2>
+            <button class="text-xs font-semibold text-muted-foreground flex items-center hover:text-brand-ink">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mr-1"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Bộ lọc
+            </button>
         </div>
-    </div>
-
-    <!-- Filter options -->
-    <div class="flex flex-wrap gap-2">
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "all" })'">Đang sử dụng</button>
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "active" })'">Đang chạy</button>
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "preparing" })'">Chuẩn bị</button>
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "archived" })'">Đã lưu trữ</button>
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "public" })'">Đang công khai</button>
-        <button class="rounded-full border border-primary/10 bg-background text-muted-foreground hover:border-primary/25 px-3 py-2 text-xs font-semibold transition" onclick="window.location='@Url.Action("Index", "Projects", new { filter = "pending" })'">Có khoản chờ</button>
-    </div>
-
-    <!-- Table -->
-    <div class="relative w-full overflow-x-auto">
-        <table class="w-full caption-bottom text-sm">
-            <thead>
-                <tr>
-                    <th class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground">Dự án</th>
-                    <th class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground">Trạng thái</th>
-                    <th class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground">Ngân sách</th>
-                    <th class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground">Đã chi</th>
-                    <th class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground">Chờ duyệt</th>
-                    <th class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground">Công khai</th>
-                    <th class="h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground text-right">Hành động</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (!Model.Projects.Any())
-                {
+        
+        <div class="overflow-hidden rounded-lg border bg-card">
+            <table class="w-full caption-bottom text-sm">
+                <thead class="bg-[#faf9f7] [&_tr]:border-b">
                     <tr>
-                        <td class="px-6 py-8 text-center text-slate-500" colspan="7">Không có dự án phù hợp</td>
+                        <th class="h-10 px-5 text-left align-middle text-[10px] font-semibold text-muted-foreground uppercase tracking-wider w-[30%]">Dự án</th>
+                        <th class="h-10 px-4 text-center align-middle text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Trạng thái</th>
+                        <th class="h-10 px-4 text-right align-middle text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Ngân sách</th>
+                        <th class="h-10 px-4 text-right align-middle text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Đã chi</th>
+                        <th class="h-10 px-4 text-center align-middle text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Chờ duyệt</th>
+                        <th class="h-10 px-4 text-center align-middle text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Công khai</th>
+                        <th class="h-10 px-5 text-right align-middle font-medium text-foreground w-[50px]"></th>
                     </tr>
-                }
-                else
-                {
-                    @foreach (var p in Model.Projects)
+                </thead>
+                <tbody class="[&_tr:last-child]:border-0">
+                    @foreach (var proj in activeProjects)
                     {
-                        var sc = p.Status == ProjectStatus.Active ? "#bbdfd1" : p.Status == ProjectStatus.Preparing ? "#c9d7e7" : "#ddd8cf";
-                        var st = p.Status == ProjectStatus.Active ? "Đang chạy" : p.Status == ProjectStatus.Preparing ? "Chuẩn bị" : "Đã lưu trữ";
-                        <tr class="border-b transition-colors hover:bg-muted/50">
-                            <td class="px-6 py-4 font-medium">
-                                <div class="flex items-center gap-2">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
-                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                                        <line x1="16" y1="5" x2="16" y2="15"/>
-                                        <line x1="8" y1="5" x2="8" y2="15"/>
-                                    </svg>
-                                    <span>@p.Name</span>
-                                </div>
-                                <p class="text-xs text-slate-400 mt-1">@p.Description</p>
+                        <tr class="group border-b transition-colors hover:bg-muted/50 cursor-pointer" onclick="window.location.href='@Url.Action("Details", "Projects", new { id = proj.Id })'">
+                            <td class="p-4 px-5 align-middle">
+                                <strong class="block text-[13px] text-brand-ink group-hover:text-primary">@proj.Name</strong>
+                                <span class="mt-1 block text-[11px] text-muted-foreground">@proj.Description</span>
                             </td>
-                            <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium status-badge" style="border-color:@sc; background:@sc; color:#1a1a1a;">
-                                    @st
+                            <td class="p-4 px-4 align-middle text-center">
+                                @if (proj.Status == ProjectStatus.Active) {
+                                    <span class="inline-flex h-6 items-center justify-center rounded-full border px-2.5 text-[10px] font-medium border-success/20 bg-success-soft text-success">Đang chạy</span>
+                                } else {
+                                    <span class="inline-flex h-6 items-center justify-center rounded-full border px-2.5 text-[10px] font-medium border-blue-500/20 bg-blue-50 text-blue-600">Chuẩn bị</span>
+                                }
+                            </td>
+                            <td class="p-4 px-4 align-middle text-right">
+                                <div class="flex flex-col items-end">
+                                    <span class="font-semibold text-brand-ink text-sm">@proj.Budget.ToString("N0")₫</span>
+                                    <div class="mt-1.5 h-1 w-full max-w-[80px] overflow-hidden rounded-full bg-muted">
+                                        <div class="h-full rounded-full bg-brand-purple" style="width: @(proj.ProgressPercent > 100 ? 100 : proj.ProgressPercent)%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="p-4 px-4 align-middle text-right text-sm text-muted-foreground font-medium">
+                                @proj.UsedBudget.ToString("N0")₫
+                            </td>
+                            <td class="p-4 px-4 align-middle text-center text-sm font-semibold text-brand-ink">
+                                @proj.ExpenseCount
+                            </td>
+                            <td class="p-4 px-4 align-middle text-center">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-success"></span> Đang bật
                                 </span>
                             </td>
-                            <td class="px-6 py-4">
-                                <p class="font-medium text-slate-900">@String.Format("{0:N0} ₫", p.Budget)</p>
-                                <div class="w-full bg-muted rounded-full h-2.5 mt-1.5 overflow-hidden">
-                                    <div class="h-full rounded-full transition-all duration-500" style="width:@p.ProgressPercent%; background:@(p.ProgressPercent >= 85 ? "#f5a623" : "#5b2daa")"></div>
-                                </div>
-                                <p class="text-xs text-slate-500 mt-1">@p.ProgressPercent:F1%</p>
-                            </td>
-                            <td class="px-6 py-4">
-                                <p class="font-medium text-slate-900">@String.Format("{0:N0} ₫", p.UsedBudget)</p>
-                                <p class="text-xs text-slate-400">@p.ExpenseCount chờ duyệt</p>
-                            </td>
-                            <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium pending-badge" style="background:@(p.Status == ProjectStatus.Active ? "#d1e8e2" : "#ffe4c5"); color:@(p.Status == ProjectStatus.Active ? "text-success" : "text-info")">
-                                    @p.ExpenseCount
-                                </span>
-                            </td>
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-2">
-                                    <label class="relative">
-                                        <input type="checkbox" class="checkbox-toggle hidden sm:block" />
-                                        <div class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center">
-                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="checkmark">
-                                                <path d="M20 6L9 17l-5-5"/>
-                                            </svg>
-                                        </div>
-                                    </label>
-                                    <a asp-action="Details" asp-route-id="@p.Id" class="chevron-btn inline-flex items-center px-2.5 py-0.5 rounded-md text-sm font-medium hover:text-brand-purple">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline-block">
-                                            <path d="M5 12h14M12 5l7 7-7 7"/>
-                                        </svg>
-                                    </a>
-                                </div>
+                            <td class="p-4 px-5 align-middle text-right">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground group-hover:text-primary"><path d="m9 18 6-6-6-6"/></svg>
                             </td>
                         </tr>
                     }
-                }
-            </tbody>
-        </table>
-    </div>
+                    @if (!activeProjects.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="py-8 text-center text-sm text-muted-foreground">Chưa có dự án nào đang chạy.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
 
-    <!-- Mobile card view (hidden on md+) -->
-    <div class="hidden md:hidden">
-        @foreach (var p in Model.Projects)
-        {
-            var msc = p.Status == ProjectStatus.Active ? "#bbdfd1" : p.Status == ProjectStatus.Preparing ? "#c9d7e7" : "#ddd8cf";
-            var mst = p.Status == ProjectStatus.Active ? "Đang chạy" : p.Status == ProjectStatus.Preparing ? "Chuẩn bị" : "Đã lưu trữ";
-            <div class="rounded-lg border bg-card p-4 text-left">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <strong class="text-sm text-brand-ink">@p.Name</strong>
-                        <p class="mt-1 text-[11px] text-muted-foreground">@p.Description</p>
-                    </div>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium status-badge" style="border-color:@msc; background:@msc; color:#1a1a1a;">
-                        @mst
-                    </span>
-                </div>
-                <div class="mt-4 flex items-end justify-between border-t pt-3">
-                    <div>
-                        <p class="text-[10px] text-muted-foreground uppercase">Đã chi / Ngân sách</p>
-                        <p class="money mt-1 text-sm font-semibold">@String.Format("{0:N0} ₫", p.UsedBudget) / @String.Format("{0:N0} ₫", p.Budget)</p>
-                    </div>
-                    <a asp-action="Details" asp-route-id="@p.Id" class="chevron-btn text-muted-foreground"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline-block"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-                </div>
-            </div>
-        }
-    </div>
+    <!-- Đã lưu trữ -->
+    <section>
+        <div class="mb-4">
+            <h2 class="text-[15px] font-semibold text-brand-ink">Đã lưu trữ</h2>
+            <p class="text-[11px] text-muted-foreground mt-0.5">Dữ liệu, báo cáo và link công khai vẫn được giữ nguyên.</p>
+        </div>
+        
+        <div class="overflow-hidden rounded-lg border bg-card opacity-80 transition-opacity hover:opacity-100">
+            <table class="w-full caption-bottom text-sm">
+                <thead class="bg-[#faf9f7] [&_tr]:border-b">
+                    <tr>
+                        <th class="h-10 px-5 text-left align-middle text-[10px] font-semibold text-muted-foreground uppercase tracking-wider w-[40%]">Dự án</th>
+                        <th class="h-10 px-4 text-center align-middle text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Đóng sổ</th>
+                        <th class="h-10 px-4 text-right align-middle text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Đã nhận</th>
+                        <th class="h-10 px-4 text-right align-middle text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Đã chi</th>
+                        <th class="h-10 px-5 text-right align-middle text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="[&_tr:last-child]:border-0">
+                    @foreach (var proj in archivedProjects)
+                    {
+                        <tr class="border-b transition-colors hover:bg-muted/50">
+                            <td class="p-4 px-5 align-middle">
+                                <strong class="block text-[13px] text-brand-ink">@proj.Name</strong>
+                                <span class="mt-1 block text-[11px] text-muted-foreground">Cổng công khai đang hoạt động</span>
+                            </td>
+                            <td class="p-4 px-4 align-middle text-center text-[11px] text-muted-foreground">
+                                -
+                            </td>
+                            <td class="p-4 px-4 align-middle text-right font-medium text-brand-ink text-sm">
+                                @proj.Budget.ToString("N0")₫
+                            </td>
+                            <td class="p-4 px-4 align-middle text-right text-muted-foreground text-sm font-medium">
+                                @proj.UsedBudget.ToString("N0")₫
+                            </td>
+                            <td class="p-4 px-5 align-middle text-right">
+                                <a asp-action="Details" asp-route-id="@proj.Id" class="text-[11px] font-semibold text-primary hover:underline">Mở lại dự án</a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!archivedProjects.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="py-8 text-center text-sm text-muted-foreground">Không có dự án nào đã lưu trữ.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>

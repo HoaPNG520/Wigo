@@ -37,15 +37,8 @@ public class PublicPortalService : IPublicPortalService
                     Description = e.Description ?? string.Empty,
                     Amount = e.Amount,
                     Currency = e.Currency,
-                    StatusLabel = e.Status switch
-                    {
-                        ExpenseStatus.Pending => "Đang chờ",
-                        ExpenseStatus.NeedsMore => "Cần bổ sung",
-                        ExpenseStatus.Recorded => "Đã ghi",
-                        ExpenseStatus.Rejected => "Bị từ chối",
-                        _ => "Không xác định"
-                    },
-                    CreatedDateFormatted = e.CreatedDate.ToString("dd/MM/yyyy")
+                    Status = e.Status,
+                    CreatedDate = e.CreatedDate
                 }).ToList();
                 vm.TokenFound = true;
             }
@@ -89,15 +82,8 @@ public class PublicPortalService : IPublicPortalService
                         Description = expense.Description ?? string.Empty,
                         Amount = expense.Amount,
                         Currency = expense.Currency,
-                        StatusLabel = expense.Status switch
-                        {
-                            ExpenseStatus.Pending => "Đang chờ",
-                            ExpenseStatus.NeedsMore => "Cần bổ sung",
-                            ExpenseStatus.Recorded => "Đã ghi",
-                            ExpenseStatus.Rejected => "Bị từ chối",
-                            _ => "Không xác định"
-                        },
-                        CreatedDateFormatted = expense.CreatedDate.ToString("dd/MM/yyyy")
+                        Status = expense.Status,
+                        CreatedDate = expense.CreatedDate
                     }
                 };
                 vm.TokenFound = true;
