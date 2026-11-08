@@ -14,18 +14,25 @@ public class ExpenseService : IExpenseService
     {
         _ctx = ctx;
     }
-
-    public async Task<ExpenseListViewModel> GetExpensesAsync(int? projectId, ExpenseStatus? status)
+    public async Task<ExpenseListViewModel> GetExpensesAsync(int? projectId, ExpenseStatus? status, string? type)
     {
         var query = _ctx.Expenses
             .Include(e => e.Project)
             .AsQueryable();
 
-        if (projectId.HasValue)
+        if (projectId.HasValue && projectId.Value > 0)
             query = query.Where(e => e.ProjectId == projectId.Value);
 
         if (status.HasValue)
             query = query.Where(e => e.Status == status.Value);
+
+        if (!string.IsNullOrEmpty(type))
+        {
+            if (type.Equals("thu", StringComparison.OrdinalIgnoreCase))
+                query = query.Where(e => e.Amount > 0);
+            else if (type.Equals("chi", StringComparison.OrdinalIgnoreCase))
+                query = query.Where(e => e.Amount < 0);
+        }
 
         var expenses = await query
             .Select(e => new ExpenseItemViewModel

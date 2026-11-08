@@ -40,19 +40,28 @@
             <input type="text" placeholder="Tìm mã, nội dung, người gửi, nguồn tài trợ..." class="flex h-9 w-full rounded-md border-0 bg-transparent px-3 py-1 text-[13px] shadow-none transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 pl-9" />
         </div>
         
+        @{
+            var currentType = Context.Request.Query["type"].ToString();
+            var currentStatus = Context.Request.Query["status"].ToString();
+            var currProjId = Context.Request.Query["projectId"].ToString();
+        }
+
         <!-- Filter Chips -->
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2 items-center">
+            <!-- Thu / Chi / Tất cả type filter -->
             <div class="flex rounded-lg bg-muted/60 p-1">
-                <button class="rounded-md px-3 py-1.5 text-xs font-semibold bg-card text-primary shadow-sm">Tất cả</button>
-                <button class="rounded-md px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted/80">Thu</button>
-                <button class="rounded-md px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted/80">Chi</button>
+                <a href="@Url.Action("Index", new { projectId = currProjId, status = currentStatus })" class="rounded-md px-3 py-1.5 text-xs font-semibold transition @(string.IsNullOrEmpty(currentType) ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:bg-muted/80")">Tất cả</a>
+                <a href="@Url.Action("Index", new { projectId = currProjId, status = currentStatus, type = "thu" })" class="rounded-md px-3 py-1.5 text-xs font-semibold transition @(currentType == "thu" ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:bg-muted/80")">Thu</a>
+                <a href="@Url.Action("Index", new { projectId = currProjId, status = currentStatus, type = "chi" })" class="rounded-md px-3 py-1.5 text-xs font-semibold transition @(currentType == "chi" ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:bg-muted/80")">Chi</a>
             </div>
+
+            <!-- Status filter dropdown / buttons -->
             <div class="flex gap-1 overflow-x-auto p-1">
-                <button class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition bg-brand-lavender text-primary">Mọi trạng thái</button>
-                <button class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Chờ duyệt</button>
-                <button class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Cần bổ sung</button>
-                <button class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Đã ghi nhận</button>
-                <button class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition text-muted-foreground hover:bg-muted">Từ chối</button>
+                <a href="@Url.Action("Index", new { projectId = currProjId, type = currentType })" class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition @(string.IsNullOrEmpty(currentStatus) ? "bg-brand-lavender text-primary" : "text-muted-foreground hover:bg-muted")">Mọi trạng thái</a>
+                <a href="@Url.Action("Index", new { projectId = currProjId, type = currentType, status = ExpenseStatus.Pending })" class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition @(currentStatus == "Pending" ? "bg-brand-lavender text-primary" : "text-muted-foreground hover:bg-muted")">Chờ duyệt</a>
+                <a href="@Url.Action("Index", new { projectId = currProjId, type = currentType, status = ExpenseStatus.NeedsMore })" class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition @(currentStatus == "NeedsMore" ? "bg-brand-lavender text-primary" : "text-muted-foreground hover:bg-muted")">Cần bổ sung</a>
+                <a href="@Url.Action("Index", new { projectId = currProjId, type = currentType, status = ExpenseStatus.Recorded })" class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition @(currentStatus == "Recorded" ? "bg-brand-lavender text-primary" : "text-muted-foreground hover:bg-muted")">Đã ghi nhận</a>
+                <a href="@Url.Action("Index", new { projectId = currProjId, type = currentType, status = ExpenseStatus.Rejected })" class="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition @(currentStatus == "Rejected" ? "bg-brand-lavender text-primary" : "text-muted-foreground hover:bg-muted")">Từ chối</a>
             </div>
         </div>
     </div>

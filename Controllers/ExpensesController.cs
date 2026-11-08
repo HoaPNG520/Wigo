@@ -15,14 +15,15 @@ public class ExpensesController : Controller
     {
         _expenseService = expenseService;
     }
-
     [HttpGet]
-    public async Task<IActionResult> Index(int? projectId, ExpenseStatus? status)
+    public async Task<IActionResult> Index(int? projectId, ExpenseStatus? status, string? type)
     {
-        var vm = await _expenseService.GetExpensesAsync(projectId, status);
+        var vm = await _expenseService.GetExpensesAsync(projectId, status, type);
+        ViewData["CurrentType"] = type;
+        ViewData["CurrentStatus"] = status;
+        ViewData["CurrentProjectId"] = projectId;
         return View(vm);
     }
-
     [HttpGet]
     public async Task<IActionResult> Create()
     {

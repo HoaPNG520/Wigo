@@ -5,7 +5,7 @@ namespace Wigo.Services;
 
 public interface IExpenseService
 {
-    Task<ExpenseListViewModel> GetExpensesAsync(int? projectId, ExpenseStatus? status);
+    Task<ExpenseListViewModel> GetExpensesAsync(int? projectId, ExpenseStatus? status, string? type);
     Task<List<object>> GetProjectsForDropdownAsync();
     Task<bool> CreateExpenseAsync(ExpenseCreateViewModel model);
     Task<ExpenseItemViewModel?> GetExpenseDetailsAsync(int? id);

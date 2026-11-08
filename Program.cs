@@ -4,6 +4,7 @@ using Wigo.Data;
 using Wigo.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHttpClient();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
