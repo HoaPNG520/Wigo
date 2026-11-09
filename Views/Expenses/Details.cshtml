@@ -157,7 +157,7 @@
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19L19 5L5 5Z"/></svg>
                         Bổ sung
                     </button>
-                    <button type="button" onclick="selectDecision('Rejected', this)" class="decision-btn opacity-60 flex flex-col items-center gap-1.5 rounded-xl border border-destructive/40 bg-danger-soft text-destructive px-2 py-3 text-[11px] font-semibold transition">
+                    <button type="button" onclick="selectDecision('Rejected', this)" class="decision-btn opacity-60 flex flex-col items-center gap-1.5 rounded-xl border border-danger/40 bg-danger-soft text-danger px-2 py-3 text-[11px] font-semibold transition">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
                         Từ chối
                     </button>
@@ -184,13 +184,13 @@
 @section Scripts {
     <script>
         function selectDecision(statusValue, btnElement) {
-            // 1. Cập nhật input ẩn gửi về Controller
+            // 1. Cập nhật input ẩn
             document.getElementById('NewStatusInput').value = statusValue;
 
-            // 2. Reset style của tất cả các nút
+            // 2. Reset style
             const allBtns = document.querySelectorAll('.decision-btn');
             allBtns.forEach(btn => {
-                btn.classList.remove('ring-2', 'ring-offset-2', 'ring-primary', 'ring-[#69470c]', 'ring-destructive');
+                btn.classList.remove('ring-2', 'ring-offset-2', 'ring-primary', 'ring-[#69470c]', 'ring-danger');
                 btn.classList.add('opacity-60');
             });
 
@@ -200,19 +200,19 @@
             
             if(statusValue === 'Recorded') btnElement.classList.add('ring-primary');
             else if(statusValue === 'NeedsMore') btnElement.classList.add('ring-[#69470c]');
-            else if(statusValue === 'Rejected') btnElement.classList.add('ring-destructive');
+            else if(statusValue === 'Rejected') btnElement.classList.add('ring-danger');
 
-            // 4. Cập nhật text của nút Submit chính
+            // 4. Cập nhật nút Submit
             const submitBtn = document.getElementById('mainSubmitBtn');
             if (statusValue === 'Recorded') {
                 submitBtn.innerText = 'Phê duyệt & ghi nhận';
-                submitBtn.className = "w-full bg-primary text-primary-foreground font-semibold py-3 px-6 rounded-xl hover:bg-brand-purple-deep transition-all shadow-[0_9px_24px_rgb(91_45_170/20%)] hover:-translate-y-0.5";
+                submitBtn.className = "w-full bg-primary text-white font-semibold py-3 px-6 rounded-xl hover:bg-brand-purple-deep transition-all shadow-[0_9px_24px_rgb(91_45_170/20%)] hover:-translate-y-0.5";
             } else if (statusValue === 'NeedsMore') {
                 submitBtn.innerText = 'Yêu cầu bổ sung chứng từ';
-                submitBtn.className = "w-full bg-warning text-warning-foreground font-semibold py-3 px-6 rounded-xl hover:bg-warning/90 transition-all shadow-sm hover:-translate-y-0.5";
+                submitBtn.className = "w-full bg-warning text-white font-semibold py-3 px-6 rounded-xl hover:bg-warning/90 transition-all shadow-sm hover:-translate-y-0.5";
             } else if (statusValue === 'Rejected') {
                 submitBtn.innerText = 'Từ chối giao dịch';
-                submitBtn.className = "w-full bg-destructive text-destructive-foreground font-semibold py-3 px-6 rounded-xl hover:bg-destructive/90 transition-all shadow-sm hover:-translate-y-0.5";
+                submitBtn.className = "w-full bg-danger text-white font-semibold py-3 px-6 rounded-xl hover:bg-danger/90 transition-all shadow-sm hover:-translate-y-0.5";
             }
         }
     </script>
