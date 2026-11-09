@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Wigo.Data;
 using Wigo.Models;
 using Wigo.ViewModels;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 
 namespace Wigo.Controllers;
 
@@ -28,39 +29,40 @@ public class AccountController : Controller
         return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
 
+    [HttpPost]
     public async Task<IActionResult> Login(LoginViewModel model, string returnUrl = "/")
-{
-    if (!ModelState.IsValid)
     {
+        if (!ModelState.IsValid)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+            return View(model);
+        }
+
+        var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
+
+        if (result.Succeeded)
+        {
+            if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+                return Redirect(model.ReturnUrl);
+            return RedirectToAction("Index", "Home");
+        }
+
+        if (result.IsNotAllowed)
+        {
+            ModelState.AddModelError(string.Empty, "Tài khoản chưa được kích hoạt hoặc chưa được phép đăng nhập.");
+        }
+        else if (result.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, "Tài khoản của bạn tạm thời bị khóa.");
+        }
+        else
+        {
+            ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không chính xác.");
+        }
+
         ViewData["ReturnUrl"] = returnUrl;
         return View(model);
     }
-
-    var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
-
-    if (result.Succeeded)
-    {
-        if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
-            return Redirect(model.ReturnUrl);
-        return RedirectToAction("Index", "Home");
-    }
-
-    if (result.IsNotAllowed)
-    {
-        ModelState.AddModelError(string.Empty, "Tài khoản chưa được kích hoạt hoặc chưa được phép đăng nhập.");
-    }
-    else if (result.IsLockedOut)
-    {
-        ModelState.AddModelError(string.Empty, "Tài khoản của bạn tạm thời bị khóa.");
-    }
-    else
-    {
-        ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không chính xác.");
-    }
-
-    ViewData["ReturnUrl"] = returnUrl;
-    return View(model);
-}
 
     [Route("Account/Logout")]
     public async Task<IActionResult> Logout()
@@ -95,11 +97,11 @@ public class AccountController : Controller
         if (result.Succeeded)
         {
             if (!await _roleManager.RoleExistsAsync(model.Role))
-{
-    await _roleManager.CreateAsync(new IdentityRole(model.Role));
-}
+            {
+                await _roleManager.CreateAsync(new IdentityRole(model.Role));
+            }
 
-await _userManager.AddToRoleAsync(user, model.Role);
+            await _userManager.AddToRoleAsync(user, model.Role);
             await _signInManager.SignInAsync(user, isPersistent: false);
             return RedirectToAction("Index", "Expenses");
         }
@@ -108,5 +110,56 @@ await _userManager.AddToRoleAsync(user, model.Role);
             ModelState.AddModelError(string.Empty, error.Description);
 
         return View(model);
+    }
+
+    [AllowAnonymous]
+    [HttpGet]
+    public IActionResult MemberLogin()
+    {
+        return View(new MemberLoginViewModel());
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MemberLogin(MemberLoginViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        bool userExistsInDb = model.PhoneNumber == "0768738714"; // Dữ liệu giả lập
+        string memberName = "Phùng Ngọc Gia Hòa"; // Dữ liệu giả lập
+
+        if (userExistsInDb)
+        {
+            await SignInMemberAsync(model.PhoneNumber, memberName);
+            return RedirectToAction("Index", "Expenses");
+        }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(model.FullName))
+            {
+                model.IsNewUser = true;
+                ModelState.AddModelError("FullName", "Vui lòng cho WIGO biết tên của bạn để tiếp tục.");
+                return View(model);
+            }
+            else
+            {
+                await SignInMemberAsync(model.PhoneNumber, model.FullName);
+                return RedirectToAction("Index", "Expenses");
+            }
+        }
+    }
+
+    private async Task SignInMemberAsync(string phone, string name)
+    {
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.Name, name),
+            new Claim(ClaimTypes.MobilePhone, phone),
+            new Claim(ClaimTypes.Role, "ProjectMember")
+        };
+
+        var claimsIdentity = new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme);
+        await HttpContext.SignInAsync(IdentityConstants.ApplicationScheme, new ClaimsPrincipal(claimsIdentity));
     }
 }
