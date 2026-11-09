@@ -9,10 +9,12 @@ namespace Wigo.Services;
 public class ExpenseService : IExpenseService
 {
     private readonly WigoDbContext _ctx;
+    private readonly IWebHostEnvironment _env;
 
-    public ExpenseService(WigoDbContext ctx)
+    public ExpenseService(WigoDbContext ctx, IWebHostEnvironment env)
     {
         _ctx = ctx;
+        _env = env;
     }
     public async Task<ExpenseListViewModel> GetExpensesAsync(int? projectId, ExpenseStatus? status, string? type)
     {
@@ -78,21 +80,39 @@ public class ExpenseService : IExpenseService
 
     public async Task<bool> CreateExpenseAsync(ExpenseCreateViewModel model)
     {
+        string? receiptUrl = null;
+
+        // Xử lý upload file vật lý
+        if (model.ReceiptFile != null && model.ReceiptFile.Length > 0)
+        {
+            var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "receipts");
+            if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
+
+            // Tạo tên file unique để tránh trùng lặp
+            var uniqueFileName = $"{Guid.NewGuid()}_{Path.GetFileName(model.ReceiptFile.FileName)}";
+            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+            using (var fileStream = new FileStream(filePath, FileMode.Create))
+            {
+                await model.ReceiptFile.CopyToAsync(fileStream);
+            }
+            receiptUrl = $"/uploads/receipts/{uniqueFileName}";
+        }
+
         var expense = new Expense
         {
             ProjectId = model.ProjectId,
             Amount = model.Amount,
             Currency = model.Currency,
             Description = model.Description,
+            DocumentType = model.DocumentType, // Map DocumentType vào Database
+            ReceiptUrl = receiptUrl ?? "",
             Status = model.Status,
-            CreatedDate = DateTime.UtcNow,
-            CreatedByUserId = null
+            CreatedDate = DateTime.UtcNow
         };
 
         _ctx.Expenses.Add(expense);
-        await _ctx.SaveChangesAsync();
-
-        return true;
+        return await _ctx.SaveChangesAsync() > 0;
     }
 
     public async Task<ExpenseItemViewModel?> GetExpenseDetailsAsync(int? id)

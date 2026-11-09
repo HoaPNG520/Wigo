@@ -5,6 +5,7 @@ using Wigo.Models;
 using Wigo.ViewModels;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.EntityFrameworkCore;
 
 namespace Wigo.Controllers;
 
@@ -126,12 +127,12 @@ public class AccountController : Controller
     {
         if (!ModelState.IsValid) return View(model);
 
-        bool userExistsInDb = model.PhoneNumber == "0768738714"; // Dữ liệu giả lập
-        string memberName = "Phùng Ngọc Gia Hòa"; // Dữ liệu giả lập
+        // Kiểm tra số điện thoại thực tế trong PostgreSQL
+        var existingUser = await _userManager.Users.FirstOrDefaultAsync(u => u.PhoneNumber == model.PhoneNumber);
 
-        if (userExistsInDb)
+        if (existingUser != null)
         {
-            await SignInMemberAsync(model.PhoneNumber, memberName);
+            await SignInMemberAsync(model.PhoneNumber, existingUser.FullName ?? "Thành viên");
             return RedirectToAction("Index", "Expenses");
         }
         else
@@ -144,8 +145,26 @@ public class AccountController : Controller
             }
             else
             {
-                await SignInMemberAsync(model.PhoneNumber, model.FullName);
-                return RedirectToAction("Index", "Expenses");
+                // Tạo tài khoản Member mới
+                var newUser = new User
+                {
+                    UserName = model.PhoneNumber,
+                    PhoneNumber = model.PhoneNumber,
+                    FullName = model.FullName,
+                    EmailConfirmed = true
+                };
+
+                // Mật khẩu mặc định ngẫu nhiên cho user chỉ đăng nhập bằng SĐT
+                var result = await _userManager.CreateAsync(newUser, Guid.NewGuid().ToString() + "Aa1@");
+
+                if (result.Succeeded)
+                {
+                    await SignInMemberAsync(model.PhoneNumber, model.FullName);
+                    return RedirectToAction("Index", "Expenses");
+                }
+
+                ModelState.AddModelError(string.Empty, "Lỗi khi tạo thành viên mới.");
+                return View(model);
             }
         }
     }

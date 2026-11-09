@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wigo.Services;
 using Wigo.ViewModels;
 
 namespace Wigo.Controllers;
 
+[AllowAnonymous]
 public class PublicController : Controller
 {
     private readonly IPublicPortalService _portalService;

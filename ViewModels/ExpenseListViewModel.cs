@@ -21,6 +21,9 @@ public class ExpenseItemViewModel
     public string Currency { get; set; } = "VNĐ";
     public string Description { get; set; } = string.Empty;
     public string ReceiptUrl { get; set; } = string.Empty;
+
+    public string DocumentType { get; set; } = string.Empty;
+
     public ExpenseStatus Status { get; set; }
     public string StatusLabel { get; set; } = string.Empty;
     public string StatusColor { get; set; } = string.Empty;

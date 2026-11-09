@@ -1,6 +1,7 @@
 namespace Wigo.ViewModels;
 
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 using Wigo.Models.Enums;
 
 public class ExpenseCreateViewModel
@@ -19,6 +20,12 @@ public class ExpenseCreateViewModel
     [Required]
     [StringLength(500)]
     public string Description { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Vui lòng chọn loại chứng từ.")]
+    public string DocumentType { get; set; } = "Hóa đơn / biên nhận";
+
+    [Required(ErrorMessage = "Vui lòng tải lên ảnh chứng từ.")]
+    public IFormFile ReceiptFile { get; set; }
 
     [Required]
     public ExpenseStatus Status { get; set; } = ExpenseStatus.Pending;

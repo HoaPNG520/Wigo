@@ -26,6 +26,8 @@ public class Expense
 
     [StringLength(200)]
     public string? ReceiptUrl { get; set; }
+    [StringLength(100)]
+    public string? DocumentType { get; set; } = "Hóa đơn / biên nhận";
 
     [Column(TypeName = "nvarchar(MAX)")]
     public string? OcrData { get; set; }
