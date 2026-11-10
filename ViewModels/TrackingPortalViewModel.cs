@@ -15,6 +15,11 @@ public class TrackingPortalViewModel
     public string? ProjectDescription { get; set; }
     public decimal ProjectBudget { get; set; }
 
+    // Thêm 3 thuộc tính mới này cho trang Tổng quan
+    public decimal TotalIncome { get; set; }
+    public decimal TotalExpense { get; set; }
+    public List<ExpenseItemViewModel> RecentTransactions { get; set; } = new();
+
     // Giao dịch cụ thể được gắn với Token
     public PublicExpenseViewModel? Expense { get; set; }
 

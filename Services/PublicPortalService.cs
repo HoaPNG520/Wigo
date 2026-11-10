@@ -95,4 +95,30 @@ public class PublicPortalService : IPublicPortalService
         vm.ErrorMessage = "Không tìm thấy chi phí liên kết với mã theo dõi này.";
         return vm;
     }
+    public async Task<TrackingPortalViewModel?> GetPublicProjectDashboardAsync(int projectId)
+    {
+        var project = await _ctx.Projects.FirstOrDefaultAsync(p => p.Id == projectId);
+        if (project == null) return null;
+
+        // Chỉ lấy những khoản thu chi đã được "Đã ghi nhận" (Recorded) cho mục đích minh bạch
+        var publicExpenses = await _ctx.Expenses
+            .Where(e => e.ProjectId == projectId && e.Status == ExpenseStatus.Recorded)
+            .OrderByDescending(e => e.CreatedDate)
+            .Select(e => new ExpenseItemViewModel
+            {
+                Id = e.Id,
+                Amount = e.Amount,
+                Description = e.Description,
+                CreatedDateFormatted = e.CreatedDate.ToString("dd/MM/yyyy")
+            })
+            .ToListAsync();
+
+        return new TrackingPortalViewModel
+        {
+            ProjectName = project.Name,
+            TotalIncome = publicExpenses.Where(e => e.Amount > 0).Sum(e => e.Amount),
+            TotalExpense = publicExpenses.Where(e => e.Amount < 0).Sum(e => e.Amount),
+            RecentTransactions = publicExpenses
+        };
+    }
 }
