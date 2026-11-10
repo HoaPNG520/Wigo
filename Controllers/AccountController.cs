@@ -113,8 +113,8 @@ public class AccountController : Controller
         return View(model);
     }
 
-    [AllowAnonymous]
     [HttpGet]
+    [AllowAnonymous]
     public IActionResult MemberLogin()
     {
         return View(new MemberLoginViewModel());
@@ -127,13 +127,22 @@ public class AccountController : Controller
     {
         if (!ModelState.IsValid) return View(model);
 
-        // Kiểm tra số điện thoại thực tế trong PostgreSQL
-        var existingUser = await _userManager.Users.FirstOrDefaultAsync(u => u.PhoneNumber == model.PhoneNumber);
+        // Chuẩn hóa số điện thoại (xóa khoảng trắng và dấu gạch)
+        var cleanPhone = model.PhoneNumber?.Replace(" ", "").Replace("-", "").Trim();
+
+        var existingUser = await _userManager.Users.FirstOrDefaultAsync(u => u.PhoneNumber == cleanPhone || u.PhoneNumber == model.PhoneNumber);
 
         if (existingUser != null)
         {
-            await SignInMemberAsync(model.PhoneNumber, existingUser.FullName ?? "Thành viên");
-            return RedirectToAction("Index", "Expenses");
+            if (!string.IsNullOrEmpty(model.FullName) && string.IsNullOrEmpty(existingUser.FullName))
+            {
+                existingUser.FullName = model.FullName;
+                await _userManager.UpdateAsync(existingUser);
+            }
+
+            // Đăng nhập hợp lệ thông qua SignInManager của ASP.NET Core Identity
+            await _signInManager.SignInAsync(existingUser, isPersistent: false);
+            return RedirectToAction("Create", "Expenses");
         }
         else
         {
@@ -145,30 +154,30 @@ public class AccountController : Controller
             }
             else
             {
-                // Tạo tài khoản Member mới
                 var newUser = new User
                 {
-                    UserName = model.PhoneNumber,
-                    PhoneNumber = model.PhoneNumber,
+                    UserName = cleanPhone,
+                    PhoneNumber = cleanPhone,
                     FullName = model.FullName,
                     EmailConfirmed = true
                 };
 
-                // Mật khẩu mặc định ngẫu nhiên cho user chỉ đăng nhập bằng SĐT
                 var result = await _userManager.CreateAsync(newUser, Guid.NewGuid().ToString() + "Aa1@");
 
                 if (result.Succeeded)
                 {
-                    await SignInMemberAsync(model.PhoneNumber, model.FullName);
-                    return RedirectToAction("Index", "Expenses");
+                    await _signInManager.SignInAsync(newUser, isPersistent: false);
+                    return RedirectToAction("Create", "Expenses");
                 }
 
-                ModelState.AddModelError(string.Empty, "Lỗi khi tạo thành viên mới.");
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
                 return View(model);
             }
         }
     }
-
     private async Task SignInMemberAsync(string phone, string name)
     {
         var claims = new List<Claim>
@@ -181,4 +190,6 @@ public class AccountController : Controller
         var claimsIdentity = new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme);
         await HttpContext.SignInAsync(IdentityConstants.ApplicationScheme, new ClaimsPrincipal(claimsIdentity));
     }
+
+
 }

@@ -42,7 +42,11 @@ public class ExpensesController : Controller
             return View(model);
         }
 
-        if (await _expenseService.CreateExpenseAsync(model)) return RedirectToAction(nameof(Index));
+        if (await _expenseService.CreateExpenseAsync(model))
+        {
+            // Trả về trang Create để nộp tiếp chứng từ khác
+            return RedirectToAction(nameof(Create));
+        }
         return View(model);
     }
 
