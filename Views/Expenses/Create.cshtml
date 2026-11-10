@@ -1,198 +1,293 @@
 @model Wigo.ViewModels.ExpenseCreateViewModel
-
 @{
-    ViewData["Title"] = "Nộp giao dịch mới";
-    Layout = "_Layout";
+    ViewData["Title"] = "Nộp giao dịch";
+    Layout = null; // Giao diện full-page độc lập
 }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - WIGO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Be Vietnam Pro"', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            purple: '#7c3aed',
+                            'purple-light': '#a78bfa',
+                            lavender: '#f3e8ff',
+                            ink: '#2d2540'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#fbf9ff] font-sans antialiased text-brand-ink min-h-screen flex flex-col">
 
-<div class="min-h-screen bg-[--background] font-sans antialiased text-[--brand-ink]">
-
-    <!-- Two-column layout -->
-    <div class="flex lg:items-start lg:w-full">
-
-        <!-- Left sidebar: sticky on lg -->
-        <div class="lg:sticky lg:top-0 lg:h-screen w-full lg:w-64 bg-[--brand-cream] border-r border-slate-200 flex flex-col pt-6">
-
-            <!-- Step header -->
-            <div class="flex items-center gap-2 mb-8">
-                <span class="text-sm font-medium text-[--brand-purple] uppercase tracking-wider">Bước 1 / 2</span>
-                <a href="/" class="ml-auto text-sm text-[--brand-purple] hover:underline">Trang chủ</a>
+    <!-- Header Navigation -->
+    <header class="w-full bg-white border-b border-gray-100 px-6 lg:px-12 py-3 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-purple-600 flex items-center justify-center text-white font-bold shadow-sm">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
             </div>
-
-            <!-- Project info badge -->
-            <div class="soft-card mb-6 p-4 rounded-xl">
-                <div class="flex items-center gap-3 mb-3">
-                    <div class="w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm0 0V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2m2-4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="font-medium text-slate-900">Nộp giao dịch</h3>
-                        <p class="text-slate-500 text-sm">Chọn dự án và điền thông tin giao dịch</p>
-                    </div>
-                </div>
-                <div class="p-3 bg-slate-50 rounded-md text-xs text-slate-600">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16l-4-4 4-4m0 0l4 4-4 4"/>
-                    </svg>
-                    <span class="ml-2">Dự án: @ViewData["Projects"] as IEnumerable<?>.FirstOrDefault()?.ToString() ?? "Chọn dự án"</span>
-                </div>
-            </div>
-
-            <!-- Security note -->
-            <div class="soft-card p-4 rounded-xl">
-                <p class="text-slate-600 text-sm">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 1v2m0 20v2m7-8h-1a4 4 0 00-4 4v4a4 4 0 01-4 4H5a4 4 0 00-4 4v4a4 4 0 01-4 4H3a4 4 0 00-4 4v4a4 4 0 01-4 4h-2a4 4 0 00-4-4v-4a4 4 0 01-4-4h-2a4 4 0 01-4-4v-4a4 4 0 01-4-4h-2a4 4 0 01-4-4v-4a4 4 0 01-4-4h-6a4 4 0 01-4-4v-16a4 4 0 014-4h12a4 4 0 014 4v16a4 4 0 01-4 4z"/>
-                    </svg>
-                    Thông tin giao dịch của bạn sẽ được kiểm tra và duyệt bởi quản lý tài chính.
-                </p>
-            </div>
-
+            <span class="font-extrabold text-lg tracking-tight text-brand-ink">WIGO</span>
         </div>
+        <div class="flex items-center gap-4">
+            <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase">BƯỚC 1 / 2</span>
+            <a asp-action="Index" asp-controller="Expenses" class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 hover:text-purple-700 transition-colors">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Giao dịch của tôi
+            </a>
+        </div>
+    </header>
 
-        <!-- Right form card -->
-        <div class="lg:ml-6 w-full flex-1 bg-[--background] rounded-xl p-6 space-y-6">
+    <!-- Main Container -->
+    <main class="max-w-6xl w-full mx-auto p-4 md:p-8 flex-1 flex flex-col md:flex-row gap-8 items-start">
 
-            <!-- Transaction type toggle -->
-            <div class="flex gap-2 mb-6">
-                <button type="button" class="flex-1 px-4 py-2 rounded-md border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
-                    Khoản chi
-                </button>
-                <button type="button" class="flex-1 px-4 py-2 rounded-md border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 bg-[--brand-purple] text-white">
-                    Khoản thu
-                </button>
-            </div>
-
-            <!-- Thông tin giao dịch section -->
+        <!-- Cột trái: Thông tin tổng quan -->
+        <div class="w-full md:w-80 lg:w-96 flex-shrink-0 space-y-4">
             <div>
-                <h3 class="text-lg font-bold text-slate-900 mb-4">Thông tin giao dịch</h3>
-
-                <form asp-action="Create" asp-controller="Expenses" method="post" class="space-y-4">
-                    @Html.AntiForgeryToken()
-
-                    <div asp-validation-summary="All" class="text-sm text-red-600 mb-4"></div>
-
-                    <!-- Project selection -->
-                    <div>
-                        <label asp-for="ProjectId" class="block text-sm font-medium text-slate-700 mb-1">Dự án</label>
-                        <select asp-for="ProjectId" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(ViewData["Projects"] as IEnumerable<dynamic>, "Id", "Name"))" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[--brand-purple] focus:border-[--brand-purple]">
-                            <option value="">-- Chọn dự án --</option>
-                        </select>
-                        <span asp-validation-for="ProjectId" class="text-sm text-red-600 block mt-1"></span>
-                    </div>
-
-                    <!-- Transaction type hidden field -->
-                    <input type="hidden" name="TransactionType" value="Expense" />
-
-                    <!-- Amount and Currency -->
-                    <div class="grid grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label asp-for="Amount" class="block text-sm font-medium text-slate-700 mb-1">Số tiền</label>
-                            <input asp-for="Amount" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[--brand-purple] focus:border-[--brand-purple]" type="number" step="0.01" />
-                            <span asp-validation-for="Amount" class="text-sm text-red-600 block mt-1"></span>
-                        </div>
-                        <div>
-                            <label asp-for="Currency" class="block text-sm font-medium text-slate-700 mb-1">Tiền tệ</label>
-                            <input asp-for="Currency" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[--brand-purple] focus:border-[--brand-purple]" />
-                            <span asp-validation-for="Currency" class="text-sm text-red-600 block mt-1"></span>
-                        </div>
-                    </div>
-
-                    <!-- Description -->
-                    <div>
-                        <label asp-for="Description" class="block text-sm font-medium text-slate-700 mb-1">Mô tả</label>
-                        <textarea asp-for="Description" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[--brand-purple] focus:border-[--brand-purple]" rows="3"></textarea>
-                        <span asp-validation-for="Description" class="text-sm text-red-600 block mt-1"></span>
-                    </div>
-
-                    <!-- Hoạt động (Activity) select -->
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Hoạt động</label>
-                        <select class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[--brand-purple] focus:border-[--brand-purple]">
-                            <option value="">-- Chọn hoạt động --</option>
-                            <option value="Mua nguyên liệu">Mua nguyên liệu</option>
-                            <option value="Dịch vụ">Dịch vụ</option>
-                            <option value="Chi phí vận chuyển">Chi phí vận chuyển</option>
-                        </select>
-                        <span class="text-sm text-red-600 block mt-1"></span>
-                    </div>
-
-                    <!-- Mục đích (Purpose) textarea -->
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Mục đích</label>
-                        <textarea class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[--brand-purple] focus:border-[--brand-purple]" rows="3"></textarea>
-                        <span class="text-sm text-red-600 block mt-1"></span>
-                    </div>
-
-                    <!-- Evidence section -->
-                    <div class="border-t pt-6 mb-6">
-                        <h4 class="text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                            Ảnh chuyển khoản / Hóa đơn / biên nhận
-                        </h4>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <div class="border-2 border-dashed border-slate-300 rounded-md p-6 text-center hover:border-[--brand-purple] transition-colors">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <circle cx="9" cy="21" r="1"/>
-                                        <circle cx="20" cy="21" r="1"/>
-                                        <path d="M1 1l4 28 10-1h3a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2h3l10-1"/>
-                                    </svg>
-                                    <p class="mt-2 text-slate-500 text-sm">Thêm ảnh</p>
-                                </div>
-                                <input type="file" class="hidden" />
-                                <p class="text-xs text-slate-400 mt-1">Ảnh chuyển khoản</p>
-                            </div>
-                            <div>
-                                <div class="border-2 border-dashed border-slate-300 rounded-md p-6 text-center hover:border-[--brand-purple] transition-colors">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                                        <line x1="3" y1="9" x2="21" y2="9"/>
-                                        <line x1="9" y1="21" x2="9" y2="9"/>
-                                    </svg>
-                                    <p class="mt-2 text-slate-500 text-sm">Thêm file</p>
-                                </div>
-                                <input type="file" class="hidden" />
-                                <p class="text-xs text-slate-400 mt-1">Hóa đơn / biên nhận</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Duplicate warning -->
-                    <div class="soft-card p-3 rounded-md mb-6">
-                        <svg class="w-4 h-4 text-yellow-500 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.535 0 2.627-1.242 2.732-2.75m0-4H.578m6.938 4H.578m6.938 4h13.856c1.535 0 2.627-1.242 2.732-2.75m0-4H.578m6.938 4H.578m6.938 4h13.856c1.535 0 2.627-1.242 2.732-2.75m0-4H.578m6.938 4H.578m6.938 4h13.856c1.535 0 2.627-1.242 2.732-2.75m0-4H.578m6.938 4H.578"/>
-                        </svg>
-                        <span class="text-slate-500 text-sm">Phát hiện giao dịch trùng lặp với giao dịch đã tồn tại. Vui lòng kiểm tra lại.</span>
-                        <span class="ml-2 text-xs text-yellow-500">1 file</span>
-                    </div>
-
-                    <!-- Submit button -->
-                    <div>
-                        <button type="submit" class="w-full bg-gradient-to-r from-[--brand-purple] to-[--brand-purple-deep] text-white font-medium py-3 px-4 rounded-md hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-[--brand-purple] focus:ring-offset-2 transition-colors">
-                            <svg class="inline mr-2 align-middle w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-11l9 11v-7z"/>
-                            </svg>
-                            Đọc X chứng từ
-                        </button>
-                    </div>
-
-                    <!-- Cancel link -->
-                    <a asp-action="Index" asp-controller="Expenses" class="mt-2 inline-flex items-center gap-2 text-slate-600 hover:text-[--brand-purple] transition-colors">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7M5 10l7-7 7 7M5 14l7 7 7-7"/>
-                        </svg>
-                        Hủy
-                    </a>
-                </form>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    Không cần tài khoản
+                </span>
+                <h1 class="text-3xl font-bold text-gray-900 tracking-tight mt-3">Nộp giao dịch</h1>
+                <p class="text-xs text-gray-500 mt-1">Tải chứng từ và kiểm tra thông tin trước khi gửi.</p>
             </div>
 
+            <!-- Card Dự án -->
+            <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-3">
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">BẠN ĐANG NỘP CHO</p>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">TT</div>
+                    <div>
+                        <h4 class="font-bold text-gray-900 text-sm leading-tight">Trung thu cho em 2026</h4>
+                        <p class="text-xs text-gray-500">Nhóm Nắng Ấm</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Lưu ý bảo mật -->
+            <div class="bg-amber-50/80 border border-amber-200/60 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-900">
+                <svg class="w-4 h-4 text-amber-600 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <p class="leading-relaxed">Ảnh gốc chỉ người phụ trách xem. Bản công khai luôn che dữ liệu nhạy cảm.</p>
+            </div>
         </div>
 
-    </div>
+        <!-- Cột phải: Form nhập liệu chính -->
+        <div class="flex-1 w-full bg-white p-6 md:p-8 rounded-3xl border border-gray-100 shadow-sm space-y-6">
+            <h2 class="text-xl font-bold text-gray-900">Thông tin giao dịch</h2>
 
-</div>
+            <form asp-action="Create" method="post" enctype="multipart/form-data" id="expenseForm" class="space-y-6">
+                
+                <!-- Input ẩn cho Loại giao dịch & Dự án -->
+                <input type="hidden" id="transactionTypeInput" name="TransactionType" value="chi" />
+                <input type="hidden" asp-for="ProjectId" value="1" />
+
+                <!-- Tab Switcher: Khoản chi / Khoản thu -->
+                <div class="bg-gray-100/80 p-1 rounded-2xl grid grid-cols-2 gap-1 text-xs font-semibold text-gray-600">
+                    <button type="button" id="tabChi" onclick="switchTab('chi')" class="py-2.5 rounded-xl bg-white shadow-sm text-gray-900 transition-all text-center">Khoản chi</button>
+                    <button type="button" id="tabThu" onclick="switchTab('thu')" class="py-2.5 rounded-xl hover:text-gray-900 transition-all text-center">Khoản thu</button>
+                </div>
+
+                <!-- Người gửi & Người thanh toán/nộp tiền -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-gray-700">Tên người gửi</label>
+                        <input type="text" name="SenderName" class="w-full h-11 px-4 bg-gray-50/70 border border-gray-200 rounded-xl text-xs outline-none focus:bg-white focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all" placeholder="Nguyễn Minh Anh" value="Nguyễn Minh Anh" />
+                    </div>
+                    <div class="space-y-1.5">
+                        <label id="lblPayer" class="text-xs font-semibold text-gray-700">Người thanh toán</label>
+                        <input type="text" name="PayerName" class="w-full h-11 px-4 bg-gray-50/70 border border-gray-200 rounded-xl text-xs outline-none focus:bg-white focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all" placeholder="Nguyễn Minh Anh" value="Nguyễn Minh Anh" />
+                    </div>
+                </div>
+
+                <!-- Hoạt động sử dụng / tạo khoản thu -->
+                <div class="space-y-1.5">
+                    <label id="lblActivity" class="text-xs font-semibold text-gray-700">Hoạt động sử dụng khoản chi</label>
+                    <select name="Activity" class="w-full h-11 px-4 bg-gray-50/70 border border-gray-200 rounded-xl text-xs outline-none focus:bg-white focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all">
+                        <option value="Đêm hội Trung thu 30/09" id="optActivity1">Đêm hội Trung thu 30/09</option>
+                        <option value="Bán hàng gây quỹ" id="optActivity2">Bán hàng gây quỹ</option>
+                    </select>
+                    <p class="text-[11px] text-gray-400">Chọn hoạt động đã được người phụ trách tạo cho dự án.</p>
+                </div>
+
+                <!-- Mục đích / Nội dung khoản thu -->
+                <div class="space-y-1.5">
+                    <label id="lblPurpose" class="text-xs font-semibold text-gray-700">Mục đích khoản chi</label>
+                    <textarea asp-for="Description" id="txtPurpose" rows="3" class="w-full p-4 bg-gray-50/70 border border-gray-200 rounded-xl text-xs outline-none focus:bg-white focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all resize-none" placeholder="Mua dụng cụ trang trí sân khấu cho đêm hội"></textarea>
+                </div>
+
+                <!-- Đơn vị tiền tệ & Số tiền (Ẩn hoặc hiện tùy chọn) -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label asp-for="Amount" class="text-xs font-semibold text-gray-700">Số tiền (VNĐ)</label>
+                        <input asp-for="Amount" type="number" class="w-full h-11 px-4 bg-gray-50/70 border border-gray-200 rounded-xl text-xs outline-none focus:bg-white focus:border-purple-400 focus:ring-2 focus:ring-purple-100 transition-all" placeholder="Nhập số tiền..." />
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-gray-700">Đơn vị</label>
+                        <input asp-for="Currency" readonly class="w-full h-11 px-4 bg-gray-100 border border-gray-200 rounded-xl text-xs font-semibold text-gray-500" value="VNĐ" />
+                    </div>
+                </div>
+
+                <hr class="border-gray-100" />
+
+                <!-- Thẻ Tải Chứng Từ -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-gray-900">Chứng từ</h3>
+                            <p class="text-[11px] text-gray-400">Chọn nhiều file để xử lý cùng lúc.</p>
+                        </div>
+                        <span class="bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-[11px] font-semibold border border-amber-200/50">Tối đa 20 file</span>
+                    </div>
+
+                    <!-- Input đính kèm File ẩn -->
+                    <input type="file" id="receiptFileInput" name="ReceiptFile" class="hidden" multiple accept="image/*,application/pdf" onchange="handleFileSelection(event)" />
+
+                    <!-- 2 Ô Upload -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Box 1: Ảnh chuyển khoản -->
+                        <div onclick="triggerFileSelect('Ảnh chuyển khoản')" class="border-2 border-dashed border-purple-200/70 rounded-2xl bg-purple-50/20 p-6 text-center hover:bg-purple-50/50 transition-all cursor-pointer flex flex-col items-center justify-center space-y-2">
+                            <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-gray-900">Ảnh chuyển khoản</h4>
+                                <p class="text-[10px] text-gray-400 mt-0.5">Chọn nhiều ảnh cùng lúc</p>
+                            </div>
+                        </div>
+
+                        <!-- Box 2: Hóa đơn / biên nhận -->
+                        <div onclick="triggerFileSelect('Hóa đơn / biên nhận')" class="border-2 border-dashed border-purple-200/70 rounded-2xl bg-purple-50/20 p-6 text-center hover:bg-purple-50/50 transition-all cursor-pointer flex flex-col items-center justify-center space-y-2">
+                            <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-gray-900">Hóa đơn / biên nhận</h4>
+                                <p class="text-[10px] text-gray-400 mt-0.5">Ảnh, PDF hoặc ảnh đơn TMĐT</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ghi chú cho 2 box -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] text-gray-500 px-1">
+                        <p><strong class="font-semibold text-gray-700">Lưu ý:</strong> Chụp màn hình biên lai, thấy rõ số tiền và thời gian.</p>
+                        <p><strong class="font-semibold text-gray-700">Lưu ý:</strong> Chụp trọn tòa hóa đơn, từ tên cửa hàng đến dòng tổng tiền.</p>
+                    </div>
+
+                    <!-- Danh sách file đã chọn (nếu có) -->
+                    <div id="selectedFilesContainer" class="hidden bg-gray-50 border border-purple-100 rounded-xl p-3 text-xs space-y-1">
+                        <p class="font-semibold text-purple-900 text-[11px]">File đã chọn:</p>
+                        <ul id="fileList" class="list-disc list-inside text-gray-600 text-[11px]"></ul>
+                    </div>
+
+                    <!-- Banner Thông báo -->
+                    <div class="space-y-2 pt-2">
+                        <!-- Banner Xanh: Kiểm tra trùng -->
+                        <div class="bg-emerald-50/80 border border-emerald-100 text-emerald-800 rounded-2xl p-3.5 flex items-center gap-3 text-xs">
+                            <div class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            </div>
+                            <div>
+                                <strong class="font-bold">Tự động kiểm tra file trùng</strong>
+                                <p class="text-[11px] text-emerald-700">File trùng với chứng từ đã nộp sẽ bị từ chối.</p>
+                            </div>
+                        </div>
+
+                        <!-- Banner Cảnh báo Vàng (Khi chưa chọn file) -->
+                        <div id="noFileWarning" class="bg-amber-50/90 border border-amber-200/70 text-amber-900 rounded-2xl p-3.5 flex items-center gap-2.5 text-xs font-medium">
+                            <svg class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            <span>Bạn cần tải ít nhất một chứng từ để tiếp tục.</span>
+                        </div>
+
+                        <!-- Banner Tím Info -->
+                        <div class="bg-purple-50/60 border border-purple-100 text-purple-900 rounded-2xl p-3.5 flex items-center gap-2.5 text-xs font-medium">
+                            <svg class="w-4 h-4 text-purple-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4l10 17-10 12L21 12l-9-10-2 7L12 2z"/></svg>
+                            <span>Bạn có thể sửa dữ liệu trích xuất ở bước tiếp theo.</span>
+                        </div>
+                    </div>
+
+                    <!-- Nút Submit chính -->
+                    <button type="submit" id="submitBtn" class="w-full bg-purple-300 text-white font-semibold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 transition-all cursor-not-allowed opacity-80" disabled>
+                        <span>✨ Đọc chứng từ</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Client Script xử lý tương tác UI -->
+    <script>
+        let currentDocumentType = "Hóa đơn / biên nhận";
+
+        function switchTab(type) {
+            document.getElementById('transactionTypeInput').value = type;
+            const tabChi = document.getElementById('tabChi');
+            const tabThu = document.getElementById('tabThu');
+
+            if (type === 'chi') {
+                tabChi.className = "py-2.5 rounded-xl bg-white shadow-sm text-gray-900 transition-all text-center";
+                tabThu.className = "py-2.5 rounded-xl hover:text-gray-900 transition-all text-center";
+                
+                document.getElementById('lblPayer').innerText = "Người thanh toán";
+                document.getElementById('lblActivity').innerText = "Hoạt động sử dụng khoản chi";
+                document.getElementById('lblPurpose').innerText = "Mục đích khoản chi";
+                document.getElementById('txtPurpose').placeholder = "Mua dụng cụ trang trí sân khấu cho đêm hội";
+            } else {
+                tabThu.className = "py-2.5 rounded-xl bg-emerald-100/70 text-emerald-900 shadow-sm transition-all text-center font-bold";
+                tabChi.className = "py-2.5 rounded-xl hover:text-gray-900 transition-all text-center";
+                
+                document.getElementById('lblPayer').innerText = "Người nộp tiền";
+                document.getElementById('lblActivity').innerText = "Hoạt động tạo khoản thu";
+                document.getElementById('lblPurpose').innerText = "Nội dung khoản thu";
+                document.getElementById('txtPurpose').placeholder = "Doanh thu bán bánh gây quỹ";
+            }
+        }
+
+        function triggerFileSelect(docType) {
+            currentDocumentType = docType;
+            document.getElementById('receiptFileInput').click();
+        }
+
+        function handleFileSelection(event) {
+            const files = event.target.files;
+            const warningBanner = document.getElementById('noFileWarning');
+            const submitBtn = document.getElementById('submitBtn');
+            const filesContainer = document.getElementById('selectedFilesContainer');
+            const fileList = document.getElementById('fileList');
+
+            if (files && files.length > 0) {
+                // Đã có file đính kèm
+                warningBanner.classList.add('hidden');
+                
+                // Active nút Submit màu tím nổi bật
+                submitBtn.disabled = false;
+                submitBtn.className = "w-full bg-[#8b5cf6] hover:bg-purple-700 text-white font-semibold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-[0_9px_24px_rgb(139_92_246/30%)] hover:-translate-y-0.5 cursor-pointer opacity-100";
+
+                // Hiển thị danh sách file
+                fileList.innerHTML = '';
+                for (let i = 0; i < files.length; i++) {
+                    const li = document.createElement('li');
+                    li.innerText = files[i].name + ` (${currentDocumentType})`;
+                    fileList.appendChild(li);
+                }
+                filesContainer.classList.remove('hidden');
+            } else {
+                warningBanner.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.className = "w-full bg-purple-300 text-white font-semibold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 transition-all cursor-not-allowed opacity-80";
+                filesContainer.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
