@@ -2,14 +2,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Wigo.Data;
 using Wigo.Services;
+using OfficeOpenXml;
 
 var builder = WebApplication.CreateBuilder(args);
+ExcelPackage.License.SetNonCommercialOrganization("Wigo");
 builder.Services.AddHttpClient();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<WigoDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddIdentity<Wigo.Models.User, Microsoft.AspNetCore.Identity.IdentityRole>(options => {
+builder.Services.AddIdentity<Wigo.Models.User, Microsoft.AspNetCore.Identity.IdentityRole>(options =>
+{
     options.SignIn.RequireConfirmedAccount = false;
     options.SignIn.RequireConfirmedEmail = false;
     options.Password.RequireDigit = false;
@@ -20,7 +23,8 @@ builder.Services.AddIdentity<Wigo.Models.User, Microsoft.AspNetCore.Identity.Ide
 })
 .AddEntityFrameworkStores<Wigo.Data.WigoDbContext>()
 .AddDefaultTokenProviders();
-builder.Services.ConfigureApplicationCookie(options => {
+builder.Services.ConfigureApplicationCookie(options =>
+{
     options.LoginPath = "/Account/Login";
     options.LogoutPath = "/Account/Logout";
 });
