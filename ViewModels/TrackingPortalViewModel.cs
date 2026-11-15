@@ -54,3 +54,27 @@ public class PublicExpenseViewModel
         _ => "Không xác định"
     };
 }
+
+public class OrganizationPortalViewModel
+{
+    public string OrganizationName { get; set; } = "Nhóm Nắng Ấm";
+    public string OrganizationSlug { get; set; } = "nhomnangam";
+    public int TransparentProjectStreak { get; set; }
+    public int? SelectedYear { get; set; }
+    public string? SelectedSponsor { get; set; }
+    public List<int> AvailableYears { get; set; } = new();
+    public List<string> AvailableSponsors { get; set; } = new();
+    public decimal FilteredTotalSponsored { get; set; }
+    public decimal FilteredTotalSpent { get; set; }
+    public List<OrgProjectSummaryItem> Projects { get; set; } = new();
+}
+
+public class OrgProjectSummaryItem
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public int Year { get; set; }
+    public bool IsArchived { get; set; }
+    public decimal TotalIncome { get; set; }
+    public decimal TotalExpense { get; set; }
+}
