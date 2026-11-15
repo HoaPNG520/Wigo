@@ -47,4 +47,12 @@ public class PortalController : Controller
         var bytes = await _reportService.GeneratePdfReportAsync(projectId, onlyRecorded: true);
         return File(bytes, "application/pdf", $"WIGO_MinhBach_DuAn_{projectId}.pdf");
     }
+    [HttpGet]
+    [Route("org/{slug?}")]
+    [Route("Portal/Org/{slug?}")]
+    public async Task<IActionResult> Organization(string slug = "nhomnangam", int? year = null, string? sponsor = null)
+    {
+        var vm = await _portalService.GetOrganizationPortalAsync(slug, year, sponsor);
+        return View(vm);
+    }
 }
