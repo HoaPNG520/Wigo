@@ -10,12 +10,16 @@ namespace Wigo.Controllers;
 public class ExpensesController : Controller
 {
     private readonly IExpenseService _expenseService;
+    private readonly IRouterAiService _routerAiService;
 
-    public ExpensesController(IExpenseService expenseService)
+    public ExpensesController(IExpenseService expenseService, IRouterAiService routerAiService)
     {
         _expenseService = expenseService;
+        _routerAiService = routerAiService;
     }
+
     [HttpGet]
+    [Authorize(Roles = "FinanceLead,Admin")]
     public async Task<IActionResult> Index(int? projectId, ExpenseStatus? status, string? type)
     {
         var vm = await _expenseService.GetExpensesAsync(projectId, status, type);
@@ -24,12 +28,30 @@ public class ExpensesController : Controller
         ViewData["CurrentProjectId"] = projectId;
         return View(vm);
     }
+
+    [HttpGet]
+    public async Task<IActionResult> MyExpenses()
+    {
+        var vm = await _expenseService.GetExpensesAsync(null, null, null);
+        return View(vm);
+    }
+
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-        var projects = await _expenseService.GetProjectsForDropdownAsync();
-        ViewData["Projects"] = projects;
+        ViewData["Projects"] = await _expenseService.GetProjectsForDropdownAsync();
         return View(new ExpenseCreateViewModel());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ExtractOcr(IFormFile? file)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest(new { success = false, message = "Vui lòng chọn ít nhất một chứng từ." });
+
+        var result = await _routerAiService.ExtractReceiptAsync(file);
+        return Ok(result);
     }
 
     [HttpPost]
@@ -42,12 +64,16 @@ public class ExpensesController : Controller
             return View(model);
         }
 
-        if (await _expenseService.CreateExpenseAsync(model))
+        var (success, errorMessage) = await _expenseService.CreateExpenseWithValidationAsync(model);
+        if (!success)
         {
-            // Trả về trang Create để nộp tiếp chứng từ khác
-            return RedirectToAction(nameof(Create));
+            ModelState.AddModelError(string.Empty, errorMessage ?? "Không thể lưu giao dịch.");
+            ViewData["Projects"] = await _expenseService.GetProjectsForDropdownAsync();
+            return View(model);
         }
-        return View(model);
+
+        TempData["SuccessMessage"] = "Đã gửi giao dịch thành công! Chứng từ đang chờ người phụ trách duyệt.";
+        return RedirectToAction(nameof(MyExpenses));
     }
 
     [HttpGet]
@@ -59,6 +85,7 @@ public class ExpensesController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = "FinanceLead,Admin")]
     public async Task<IActionResult> Edit(int? id)
     {
         var result = await _expenseService.GetExpenseForEditAsync(id);
@@ -74,22 +101,22 @@ public class ExpensesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "FinanceLead,Admin")]
     public async Task<IActionResult> Edit(int id, ExpenseEditViewModel model)
     {
         if (id != model.Id) return NotFound();
-
         if (!ModelState.IsValid)
         {
             ViewData["Projects"] = await _expenseService.GetProjectsForDropdownAsync();
             return View(model);
         }
-
         if (await _expenseService.UpdateExpenseAsync(id, model)) return RedirectToAction(nameof(Index));
         return View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "FinanceLead,Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         if (await _expenseService.DeleteExpenseAsync(id)) return RedirectToAction(nameof(Index));
@@ -97,6 +124,7 @@ public class ExpensesController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = "FinanceLead,Admin")]
     public async Task<IActionResult> Review(int? id)
     {
         var vm = await _expenseService.GetExpenseForReviewAsync(id);
@@ -106,12 +134,11 @@ public class ExpensesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "FinanceLead,Admin")]
     public async Task<IActionResult> Review(int id, ExpenseReviewViewModel model)
     {
         if (id != model.Id) return NotFound();
-
         if (!ModelState.IsValid) return View(model);
-
         if (await _expenseService.UpdateExpenseStatusAsync(id, model)) return RedirectToAction(nameof(Index));
         return View(model);
     }
