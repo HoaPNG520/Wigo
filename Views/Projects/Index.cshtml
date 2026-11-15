@@ -8,7 +8,8 @@
     var archivedProjects = Model.Projects.Where(p => p.Status == ProjectStatus.Closed).ToList();
     
     // Đường dẫn tĩnh cho project đầu tiên để quét QR
-    var publicUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/Public/Portal?token=tk_7R2K9M";
+    @* var publicUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/Public/Portal?token=tk_7R2K9M"; *@
+    var publicUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/org/nhomnangam";
 }
 
 <div class="space-y-8">
@@ -185,7 +186,10 @@
                                 @proj.UsedBudget.ToString("N0")₫
                             </td>
                             <td class="p-4 px-5 align-middle text-right">
-                                <a asp-action="Details" asp-route-id="@proj.Id" class="text-[11px] font-semibold text-primary hover:underline">Mở lại dự án</a>
+                                <form asp-action="ToggleArchive" asp-route-id="@proj.Id" method="post" class="inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="text-[11px] font-semibold text-primary hover:underline">Mở lại dự án</button>
+                                </form>
                             </td>
                         </tr>
                     }
