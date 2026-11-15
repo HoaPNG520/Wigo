@@ -260,7 +260,7 @@
                     const reader = new FileReader();
                     reader.onload = function (e) {
                         const img = new Image();
-                        img.onload = function() {
+                        img.onload = function () {
                             // Tối ưu ảnh trước khi gửi cho AI (Giảm payload từ ~5MB xuống ~150KB)
                             const canvas = document.createElement('canvas');
                             const MAX_WIDTH = 1024;
@@ -279,7 +279,7 @@
                             ctx.drawImage(img, 0, 0, width, height);
 
                             // Ép sang định dạng JPEG với chất lượng 70%
-                            base64Image = canvas.toDataURL('image/jpeg', 0.7); 
+                            base64Image = canvas.toDataURL('image/jpeg', 0.7);
                             
                             document.getElementById('chatImagePreview').src = base64Image;
                             document.getElementById('chatImageName').innerText = file.name + " (Đã nén)";
@@ -343,7 +343,7 @@
 
                         const data = await response.json();
                         document.getElementById(loadingId).remove();
-                        history.innerHTML += `<div class="bg-white border p-2.5 rounded-xl rounded-tl-sm w-fit max-w-[85%] text-brand-ink shadow-sm">${data.reply}</div>`;
+                        history.innerHTML += `<div class="bg-white border p-2.5 rounded-xl rounded-tl-sm w-fit max-w-[85%] text-brand-ink shadow-sm whitespace-pre-line">${data.reply}</div>`;
                         history.scrollTop = history.scrollHeight;
                     } catch (err) {
                         document.getElementById(loadingId).remove();

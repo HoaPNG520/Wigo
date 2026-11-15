@@ -12,6 +12,8 @@ public static class DbInitializer
         var userManager = services.GetRequiredService<UserManager<User>>();
         var context = services.GetRequiredService<WigoDbContext>();
 
+        await context.Database.MigrateAsync();
+
         string[] roles = ["FinanceLead", "Member", "Admin", "Sponsor"];
         foreach (var role in roles)
         {
