@@ -18,10 +18,10 @@ namespace Wigo.ViewComponents
         {
             // So sánh với ProjectStatus.Archived thay vì chuỗi
             var recentProjects = await _context.Projects
-                .Where(p => p.Status != ProjectStatus.Active)
+                .Where(p => p.Status != ProjectStatus.Closed)
                 .OrderByDescending(p => p.Id)
                 .Take(3)
-                .Select(p => new 
+                .Select(p => new
                 {
                     p.Id,
                     p.Name,
