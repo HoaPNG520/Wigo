@@ -47,14 +47,16 @@
     <aside
         class="w-[280px] bg-[#25134e] text-white flex flex-col shrink-0 min-h-screen p-5 select-none overflow-y-auto">
         <!-- Logo & Brand Header -->
-        <div class="flex items-center gap-3 px-2 py-3 mb-6">
-            <img src="~/brand/live-logo.png" alt="WIGO" class="h-10 w-auto bg-white/10 p-1.5 rounded-xl"
-                 onerror="this.src='https://placehold.co/40x40/5b2daa/FFF?text=W'" />
-            <div>
-                <strong class="block text-lg font-extrabold tracking-tight">WIGO</strong>
-                <span class="text-[11px] text-white/60">WHERE IT GOES</span>
-            </div>
-        </div>
+        <a asp-controller="Projects" asp-action="Index" class="flex w-full items-center gap-3 rounded-lg px-2 py-3 mb-6 text-left">
+            <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/15 bg-white/95 shadow-[0_8px_24px_rgb(76_38_126/14%)]">
+                <img src="~/brand/uii-app-icon.png" alt="Logo WIGO" class="h-full w-full object-contain" />
+            </span>
+            <span class="min-w-0 leading-none text-left">
+                <strong class="block text-xl tracking-[-0.04em] text-white">WIGO</strong>
+                <span class="mt-1.5 block whitespace-nowrap text-[9px] font-bold tracking-[0.12em] text-white/75">WHERE IT GOES</span>
+                <span class="mt-2 block whitespace-nowrap text-[9px] font-semibold tracking-[-0.01em] text-white/70">Rõ chữ tin, trọn chữ tín</span>
+            </span>
+        </a>
 
         <!-- Organization Selector Card -->
         <div class="bg-white/10 rounded-2xl p-3.5 mb-6 flex items-center justify-between border border-white/5">
