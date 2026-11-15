@@ -65,30 +65,56 @@
         </p>
     </div>
     <div class="flex shrink-0 flex-wrap gap-2">
-        <button
-            class="inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all duration-200 outline-none select-none h-9 gap-1.5 px-3.5 border-primary/16 bg-card/85 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-secondary hover:text-secondary-foreground text-foreground">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 class="size-4 shrink-0">
-                <circle cx="18" cy="5" r="3" />
-                <circle cx="6" cy="12" r="3" />
-                <circle cx="18" cy="19" r="3" />
-                <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
-                <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
-            </svg>
-            Chia sẻ
+       <a asp-controller="Portal" asp-action="Project" asp-route-projectId="@Model.Id" target="_blank"
+       class="inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all duration-200 outline-none select-none h-9 gap-1.5 px-3.5 border-primary/16 bg-card/85 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-secondary hover:text-secondary-foreground text-foreground">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             class="size-4 shrink-0">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+            <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+        </svg>
+        Chia sẻ
+    </a>
+    <a asp-action="Expenses" asp-route-id="@Model.Id"
+       class="inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all duration-200 outline-none select-none h-9 gap-1.5 px-3.5 bg-primary text-primary-foreground shadow-[0_9px_24px_rgb(91_45_170/20%)] hover:-translate-y-0.5 hover:bg-brand-purple-deep hover:shadow-[0_12px_30px_rgb(55_27_92/24%)]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             class="size-4 shrink-0">
+            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+            <path d="M12 17.5v-11" />
+        </svg>
+        Xem hàng chờ
+    </a>
+
+    <div class="relative inline-block text-left">
+        <button type="button" onclick="document.getElementById('projectMoreMenu').classList.toggle('hidden')"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-primary/16 bg-card/85 text-sm font-bold text-foreground hover:bg-secondary transition-all"
+                title="Tùy chọn dự án">
+            •••
         </button>
-        <a asp-action="Expenses" asp-route-id="@Model.Id"
-           class="inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all duration-200 outline-none select-none h-9 gap-1.5 px-3.5 bg-primary text-primary-foreground shadow-[0_9px_24px_rgb(91_45_170/20%)] hover:-translate-y-0.5 hover:bg-brand-purple-deep hover:shadow-[0_12px_30px_rgb(55_27_92/24%)]">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 class="size-4 shrink-0">
-                <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
-                <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
-                <path d="M12 17.5v-11" />
-            </svg>
-            Xem hàng chờ
-        </a>
+        <div id="projectMoreMenu" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white shadow-lg border border-gray-100 py-1.5 z-40 text-xs">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="block px-4 py-2.5 text-gray-700 hover:bg-gray-50 font-medium">
+                Sửa thông tin dự án
+            </a>
+            <form asp-action="ToggleArchive" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="w-full text-left px-4 py-2.5 text-amber-700 hover:bg-amber-50 font-semibold">
+                    @(Model.Status == ProjectStatus.Closed ? "Mở lại dự án" : "Đóng sổ và lưu trữ")
+                </button>
+            </form>
+            <hr class="my-1 border-gray-100" />
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Xóa vĩnh viễn dự án này?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="w-full text-left px-4 py-2.5 text-rose-600 hover:bg-rose-50 font-semibold">
+                    Xoá dự án
+                </button>
+            </form>
+        </div>
+    </div>
     </div>
 </div>
 
