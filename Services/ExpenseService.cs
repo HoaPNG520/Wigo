@@ -85,6 +85,12 @@ public class ExpenseService : IExpenseService
     }
     public async Task<(bool Success, string? ErrorMessage)> CreateExpenseWithValidationAsync(ExpenseCreateViewModel model)
     {
+        var targetProjectId = model.ProjectId > 0 ? model.ProjectId : 1;
+        var project = await _ctx.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == targetProjectId);
+        if (project == null)
+            return (false, "Dự án không tồn tại.");
+        if (project.IsArchived)
+            return (false, $"Dự án \"{project.Name}\" đã đóng sổ và lưu trữ, không nhận chứng từ mới.");
         string? receiptUrl = null;
 
         if (model.ReceiptFile != null && model.ReceiptFile.Count > 0)
