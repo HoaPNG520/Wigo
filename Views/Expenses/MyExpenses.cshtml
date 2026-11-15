@@ -1,0 +1,62 @@
+@model Wigo.ViewModels.ExpenseListViewModel
+@using Wigo.Models.Enums
+@{
+    ViewData["Title"] = "Giao dịch của tôi";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - WIGO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#fbf9ff] font-['Be_Vietnam_Pro'] text-[#2d2540] min-h-screen">
+    <header class="bg-white border-b border-gray-100 px-6 lg:px-12 py-3.5 flex items-center justify-between">
+        <a asp-controller="Home" asp-action="Index" class="font-extrabold text-lg text-[#2d2540]">WIGO</a>
+        <div class="flex items-center gap-3">
+            <a asp-action="Create" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition-all">+ Nộp giao dịch mới</a>
+            <a asp-controller="Account" asp-action="Logout" class="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50">Đăng xuất</a>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-6 space-y-6">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-2xl text-xs font-semibold">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <div>
+            <h1 class="text-2xl font-bold">Giao dịch đã nộp</h1>
+            <p class="text-xs text-gray-500 mt-1">Theo dõi trạng thái xét duyệt chứng từ của bạn.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm divide-y divide-gray-100">
+            @foreach (var item in Model.Expenses)
+            {
+                <div class="p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-purple-700">UII-@item.Id.ToString("D4") · @item.CreatedDateFormatted</p>
+                        <p class="text-sm font-semibold text-gray-900 mt-0.5">@item.Description</p>
+                    </div>
+                    <div class="text-right space-y-1">
+                        <p class="text-sm font-bold @(item.Amount > 0 ? "text-emerald-600" : "text-gray-900")">
+                            @(item.Amount > 0 ? "+" : "−")@String.Format("{0:N0} ₫", Math.Abs(item.Amount))
+                        </p>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold
+                            @(item.Status == ExpenseStatus.Recorded ? "bg-emerald-100 text-emerald-800" :
+                              item.Status == ExpenseStatus.Rejected ? "bg-rose-100 text-rose-800" :
+                              item.Status == ExpenseStatus.NeedsMore ? "bg-amber-100 text-amber-800" : "bg-gray-100 text-gray-700")">
+                            @item.StatusLabel
+                        </span>
+                    </div>
+                </div>
+            }
+        </div>
+    </main>
+</body>
+</html>
