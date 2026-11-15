@@ -131,7 +131,6 @@ public class ExpensesController : Controller
         if (vm == null) return NotFound();
         return View(vm);
     }
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "FinanceLead,Admin")]
@@ -141,5 +140,15 @@ public class ExpensesController : Controller
         if (!ModelState.IsValid) return View(model);
         if (await _expenseService.UpdateExpenseStatusAsync(id, model)) return RedirectToAction(nameof(Index));
         return View(model);
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ExtractOcrBatch(List<IFormFile>? files)
+    {
+        if (files == null || files.Count == 0)
+            return BadRequest(new { success = false, message = "Vui lòng chọn ít nhất một chứng từ." });
+
+        var results = await _routerAiService.ExtractReceiptBatchAsync(files);
+        return Ok(new { success = true, items = results });
     }
 }

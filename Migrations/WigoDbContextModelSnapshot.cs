@@ -228,6 +228,9 @@ namespace Wigo.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<decimal>("Budget")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -241,6 +244,9 @@ namespace Wigo.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -262,6 +268,7 @@ namespace Wigo.Migrations
                             Id = 1,
                             Budget = 50000000m,
                             CreatedDate = new DateTime(2026, 11, 4, 12, 0, 0, 0, DateTimeKind.Utc),
+                            IsArchived = false,
                             Name = "ttce-2026 – Trung thu cho em 2026",
                             Status = 1
                         });
