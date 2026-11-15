@@ -139,7 +139,8 @@ public class AccountController : Controller
                 existingUser.FullName = model.FullName;
                 await _userManager.UpdateAsync(existingUser);
             }
-
+            if (!await _userManager.IsInRoleAsync(existingUser, "Member"))
+                await _userManager.AddToRoleAsync(existingUser, "Member");
             // Đăng nhập hợp lệ thông qua SignInManager của ASP.NET Core Identity
             await _signInManager.SignInAsync(existingUser, isPersistent: false);
             return RedirectToAction("Create", "Expenses");
@@ -166,9 +167,11 @@ public class AccountController : Controller
 
                 if (result.Succeeded)
                 {
+                    await _userManager.AddToRoleAsync(newUser, "Member");
                     await _signInManager.SignInAsync(newUser, isPersistent: false);
                     return RedirectToAction("Create", "Expenses");
                 }
+                await _userManager.AddToRoleAsync(newUser, "Member");
 
                 foreach (var error in result.Errors)
                 {
