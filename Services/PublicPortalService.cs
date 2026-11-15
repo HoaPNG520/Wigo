@@ -108,7 +108,7 @@ public class PublicPortalService : IPublicPortalService
             {
                 Id = e.Id,
                 Amount = e.Amount,
-                Description = e.Description,
+                Description = e.Description ?? string.Empty,
                 CreatedDateFormatted = e.CreatedDate.ToString("dd/MM/yyyy")
             })
             .ToListAsync();
@@ -119,6 +119,62 @@ public class PublicPortalService : IPublicPortalService
             TotalIncome = publicExpenses.Where(e => e.Amount > 0).Sum(e => e.Amount),
             TotalExpense = publicExpenses.Where(e => e.Amount < 0).Sum(e => e.Amount),
             RecentTransactions = publicExpenses
+        };
+    }
+    public async Task<OrganizationPortalViewModel> GetOrganizationPortalAsync(string slug, int? year, string? sponsor)
+    {
+        var projects = await _ctx.Projects.AsNoTracking().ToListAsync();
+        var recordedExpenses = await _ctx.Expenses
+            .AsNoTracking()
+            .Where(e => e.Status == ExpenseStatus.Recorded)
+            .ToListAsync();
+
+        var availableYears = recordedExpenses
+            .Select(e => e.CreatedDate.Year)
+            .Distinct()
+            .OrderByDescending(y => y)
+            .ToList();
+
+        if (availableYears.Count == 0)
+            availableYears.Add(DateTime.Now.Year);
+
+        var projectSummaries = projects.Select(p =>
+        {
+            var pExpenses = recordedExpenses.Where(e => e.ProjectId == p.Id);
+            if (year.HasValue)
+                pExpenses = pExpenses.Where(e => e.CreatedDate.Year == year.Value);
+            if (!string.IsNullOrWhiteSpace(sponsor))
+                pExpenses = pExpenses.Where(e => (e.Description ?? "").Contains(sponsor, StringComparison.OrdinalIgnoreCase));
+
+            var list = pExpenses.ToList();
+            int projYear = list.FirstOrDefault()?.CreatedDate.Year ?? DateTime.Now.Year;
+
+            return new OrgProjectSummaryItem
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Year = projYear,
+                IsArchived = p.IsArchived,
+                TotalIncome = list.Where(e => e.Amount > 0).Sum(e => e.Amount),
+                TotalExpense = list.Where(e => e.Amount < 0).Sum(e => Math.Abs(e.Amount))
+            };
+        }).ToList();
+
+        if (year.HasValue)
+            projectSummaries = projectSummaries.Where(p => p.Year == year.Value).ToList();
+
+        return new OrganizationPortalViewModel
+        {
+            OrganizationName = "Nhóm Nắng Ấm",
+            OrganizationSlug = string.IsNullOrWhiteSpace(slug) ? "nhomnangam" : slug,
+            TransparentProjectStreak = projects.Count,
+            SelectedYear = year,
+            SelectedSponsor = sponsor,
+            AvailableYears = availableYears,
+            AvailableSponsors = ["Quỹ Vì Trẻ Em", "Nhà tài trợ cộng đồng"],
+            FilteredTotalSponsored = projectSummaries.Sum(p => p.TotalIncome),
+            FilteredTotalSpent = projectSummaries.Sum(p => p.TotalExpense),
+            Projects = projectSummaries
         };
     }
 }
