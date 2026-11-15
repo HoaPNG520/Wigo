@@ -12,4 +12,5 @@ public interface IProjectService
     Task<ProjectEditViewModel?> GetProjectForEditAsync(int? id);
     Task<bool> UpdateProjectAsync(int id, ProjectEditViewModel model);
     Task<bool> UpdateProjectStatusAsync(int? id, ProjectStatus status);
+    Task<(bool Success, string Message)> ToggleArchiveAsync(int id);
 }
