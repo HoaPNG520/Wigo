@@ -178,3 +178,81 @@ body {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
 }
+
+/* Exact Landing Backdrop & Rotated Rounded Frames from launcher.tsx */
+.wigo-launcher-bg {
+  background: linear-gradient(
+    128deg,
+    rgba(255, 248, 226, 0.96) 0%,
+    rgba(255, 255, 255, 0.56) 42%,
+    rgba(242, 235, 255, 0.94) 100%
+  );
+}
+
+.wigo-frame-tl-outer {
+  position: absolute;
+  top: -10rem;
+  left: -13rem;
+  width: 540px;
+  height: 460px;
+  transform: rotate(-14deg);
+  border-radius: 92px;
+  border: 3px solid rgba(251, 206, 48, 0.45);
+}
+
+.wigo-frame-tl-inner {
+  position: absolute;
+  top: -8rem;
+  left: -10rem;
+  width: 500px;
+  height: 420px;
+  transform: rotate(-14deg);
+  border-radius: 86px;
+  border: 54px solid rgba(251, 206, 48, 0.10);
+}
+
+.wigo-frame-br-outer {
+  position: absolute;
+  right: -14rem;
+  bottom: -16rem;
+  width: 620px;
+  height: 560px;
+  transform: rotate(-18deg);
+  border-radius: 110px;
+  border: 3px solid rgba(251, 206, 48, 0.45);
+}
+
+.wigo-frame-br-inner {
+  position: absolute;
+  right: -11rem;
+  bottom: -13rem;
+  width: 580px;
+  height: 520px;
+  transform: rotate(-18deg);
+  border-radius: 104px;
+  border: 64px solid rgba(91, 45, 170, 0.09);
+}
+
+/* Shared Utilities from globals.css */
+.money { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.eyebrow { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.085em; text-transform: uppercase; }
+.brand-gradient { background: linear-gradient(135deg, #25134e 0%, #5b2daa 58%, #6d45d8 100%); }
+.warm-gradient { background: linear-gradient(135deg, #fff7e8 0%, #fff0ea 100%); }
+.app-canvas {
+  background:
+    radial-gradient(circle at 7% 4%, rgb(241 138 115 / 16%), transparent 28rem),
+    radial-gradient(circle at 92% 2%, rgb(109 69 216 / 14%), transparent 32rem),
+    linear-gradient(180deg, #fbf9ff 0%, #f8f5ff 46%, #fffaf3 100%);
+}
+.soft-card {
+  border: 1px solid rgb(91 45 170 / 11%);
+  border-radius: 1.25rem;
+  background: rgb(255 253 251 / 94%);
+  box-shadow: 0 18px 55px rgb(55 27 92 / 9%);
+}
+.lift-card { transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease; }
+.lift-card:hover {
+  transform: translateY(-4px);
+  border-color: rgb(91 45 170 / 24%);
+  box-shadow: 0 24px 65px rgb(55 27 92 / 13%);
+}
