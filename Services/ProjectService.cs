@@ -155,4 +155,23 @@ public class ProjectService : IProjectService
 
         return true;
     }
+
+    public async Task<(bool Success, string Message)> ToggleArchiveAsync(int id)
+    {
+        var project = await _ctx.Projects.FindAsync(id);
+        if (project == null) return (false, "Không tìm thấy dự án.");
+
+        bool isClosing = project.Status != ProjectStatus.Closed;
+        project.Status = isClosing ? ProjectStatus.Closed : ProjectStatus.Active;
+        project.IsArchived = isClosing;
+        project.ArchivedAt = isClosing ? DateTime.UtcNow : null;
+
+        await _ctx.SaveChangesAsync();
+
+        var msg = isClosing
+            ? $"Đã đóng sổ và lưu trữ dự án \"{project.Name}\". Link cổng minh bạch vẫn hoạt động."
+            : $"Đã mở lại dự án \"{project.Name}\".";
+
+        return (true, msg);
+    }
 }
