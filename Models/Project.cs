@@ -31,4 +31,6 @@ public class Project
     public virtual User? CreatedByUser { get; set; }
 
     public virtual ICollection<Expense> Expenses { get; set; } = new List<Expense>();
+    public bool IsArchived { get; set; } = false;
+    public DateTime? ArchivedAt { get; set; }
 }
