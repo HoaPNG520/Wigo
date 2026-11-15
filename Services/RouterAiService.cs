@@ -22,8 +22,8 @@ public class RouterAiService : IRouterAiService
 
     public async Task<OcrExtractionResult> ExtractReceiptAsync(IFormFile file)
     {
-        var apiKey = _config["RouterAi:ApiKey"];
-        var baseUrl = (_config["RouterAi:BaseUrl"] ?? "https://api.ai-router.dev/v1").TrimEnd('/');
+        var apiKey = NormalizeApiKey(_config["RouterAi:ApiKey"]);
+        var baseUrl = (_config["RouterAi:BaseUrl"] ?? "https://api.therouter.ai/v1").TrimEnd('/');
         var model = _config["RouterAi:VisionModel"] ?? "google/gemini-2.5-flash";
 
         if (string.IsNullOrWhiteSpace(apiKey) || apiKey == "YOUR_ROUTER_AI_API_KEY" || !file.ContentType.StartsWith("image/"))
@@ -146,8 +146,8 @@ public class RouterAiService : IRouterAiService
             {(string.IsNullOrEmpty(recentLines) ? "Chưa có giao dịch nào." : recentLines)}
             """;
 
-        var apiKey = _config["RouterAi:ApiKey"];
-        var baseUrl = (_config["RouterAi:BaseUrl"] ?? "https://api.ai-router.dev/v1").TrimEnd('/');
+        var apiKey = NormalizeApiKey(_config["RouterAi:ApiKey"]);
+        var baseUrl = (_config["RouterAi:BaseUrl"] ?? "https://api.therouter.ai/v1").TrimEnd('/');
         var model = !string.IsNullOrEmpty(imageBase64)
             ? (_config["RouterAi:VisionModel"] ?? "google/gemini-2.5-flash")
             : (_config["RouterAi:ChatModel"] ?? "google/gemini-2.5-flash");
@@ -196,5 +196,13 @@ public class RouterAiService : IRouterAiService
         var responseJson = await response.Content.ReadAsStringAsync();
         using var doc = JsonDocument.Parse(responseJson);
         return doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "Không có phản hồi.";
+    }
+    private static string NormalizeApiKey(string? rawKey)
+    {
+        if (string.IsNullOrWhiteSpace(rawKey)) return string.Empty;
+        var cleaned = rawKey.Trim().Trim('"', '\'');
+        if (cleaned.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            cleaned = cleaned["Bearer ".Length..].Trim();
+        return cleaned;
     }
 }
