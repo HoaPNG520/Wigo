@@ -3,7 +3,7 @@ using Wigo.Data;
 using Wigo.Models;
 using Wigo.Models.Enums;
 using Wigo.ViewModels;
-
+using System.Security.Cryptography;
 namespace Wigo.Services;
 
 public class ExpenseService : IExpenseService
@@ -80,39 +80,71 @@ public class ExpenseService : IExpenseService
 
     public async Task<bool> CreateExpenseAsync(ExpenseCreateViewModel model)
     {
+        var (success, _) = await CreateExpenseWithValidationAsync(model);
+        return success;
+    }
+    public async Task<(bool Success, string? ErrorMessage)> CreateExpenseWithValidationAsync(ExpenseCreateViewModel model)
+    {
         string? receiptUrl = null;
 
-        // Xử lý upload file vật lý
-        if (model.ReceiptFile != null && model.ReceiptFile.Length > 0)
+        if (model.ReceiptFile != null && model.ReceiptFile.Count > 0)
         {
             var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "receipts");
             if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
 
-            // Tạo tên file unique để tránh trùng lặp
-            var uniqueFileName = $"{Guid.NewGuid()}_{Path.GetFileName(model.ReceiptFile.FileName)}";
-            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-            using (var fileStream = new FileStream(filePath, FileMode.Create))
+            foreach (var file in model.ReceiptFile)
             {
-                await model.ReceiptFile.CopyToAsync(fileStream);
+                if (file.Length <= 0) continue;
+
+                using var sha256 = SHA256.Create();
+                await using var readStream = file.OpenReadStream();
+                var hashHex = Convert.ToHexString(await sha256.ComputeHashAsync(readStream)).ToLowerInvariant();
+
+                // Reject duplicate file content
+                if (Directory.GetFiles(uploadsFolder, $"{hashHex}_*").Length > 0)
+                {
+                    return (false, $"Chứng từ '{file.FileName}' đã được nộp trước đó (trùng lặp nội dung file).");
+                }
+
+                var storedFileName = $"{hashHex}_{Path.GetFileName(file.FileName)}";
+                var filePath = Path.Combine(uploadsFolder, storedFileName);
+
+                readStream.Position = 0;
+                await using (var fileStream = new FileStream(filePath, FileMode.Create))
+                {
+                    await readStream.CopyToAsync(fileStream);
+                }
+
+                receiptUrl ??= $"/uploads/receipts/{storedFileName}";
             }
-            receiptUrl = $"/uploads/receipts/{uniqueFileName}";
         }
+
+        var signedAmount = model.TransactionType.Equals("chi", StringComparison.OrdinalIgnoreCase)
+            ? -Math.Abs(model.Amount)
+            : Math.Abs(model.Amount);
+
+        var fullDescription = string.IsNullOrWhiteSpace(model.Activity)
+            ? model.Description
+            : $"[{model.Activity}] {model.Description}";
+
+        if (!string.IsNullOrWhiteSpace(model.MerchantName))
+            fullDescription += $" • ĐV: {model.MerchantName}";
 
         var expense = new Expense
         {
-            ProjectId = model.ProjectId,
-            Amount = model.Amount,
+            ProjectId = model.ProjectId > 0 ? model.ProjectId : 1,
+            Amount = signedAmount,
             Currency = model.Currency,
-            Description = model.Description,
-            DocumentType = model.DocumentType, // Map DocumentType vào Database
+            Description = fullDescription,
+            DocumentType = model.TransactionType.Equals("thu", StringComparison.OrdinalIgnoreCase) ? "Phiếu thu" : "Hóa đơn / Chứng từ",
             ReceiptUrl = receiptUrl ?? "",
-            Status = model.Status,
+            Status = ExpenseStatus.Pending,
             CreatedDate = DateTime.UtcNow
         };
 
         _ctx.Expenses.Add(expense);
-        return await _ctx.SaveChangesAsync() > 0;
+        var saved = await _ctx.SaveChangesAsync() > 0;
+        return (saved, saved ? null : "Không thể lưu giao dịch vào cơ sở dữ liệu.");
     }
 
     public async Task<ExpenseItemViewModel?> GetExpenseDetailsAsync(int? id)
