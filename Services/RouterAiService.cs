@@ -20,22 +20,29 @@ public class RouterAiService : IRouterAiService
         _context = context;
     }
 
-    public async Task<OcrExtractionResult> ExtractReceiptAsync(IFormFile file)
+    public async Task<OcrExtractionResult> ExtractReceiptAsync(IFormFile file, int fileIndex = 0)
     {
         var apiKey = NormalizeApiKey(_config["RouterAi:ApiKey"]);
-        var baseUrl = (_config["RouterAi:BaseUrl"] ?? "https://api.therouter.ai/v1").TrimEnd('/');
+        var baseUrl = (_config["RouterAi:BaseUrl"] ?? "https://openrouter.ai/api/v1").TrimEnd('/');
         var model = _config["RouterAi:VisionModel"] ?? "google/gemini-2.5-flash";
 
         if (string.IsNullOrWhiteSpace(apiKey) || apiKey == "YOUR_ROUTER_AI_API_KEY" || !file.ContentType.StartsWith("image/"))
         {
             return new OcrExtractionResult(
+                FileIndex: fileIndex,
+                FileName: file.FileName,
                 Success: true,
                 IsFallback: true,
                 MerchantName: null,
+                MerchantConfidence: 0,
                 TransactionDate: DateTime.Now.ToString("yyyy-MM-dd"),
+                DateConfidence: 100,
                 TotalAmount: null,
+                AmountConfidence: 0,
                 SuggestedDescription: Path.GetFileNameWithoutExtension(file.FileName),
+                DescriptionConfidence: 50,
                 SuggestedType: "chi",
+                NeedsReview: true,
                 Message: "Chế độ nhập thủ công: vui lòng kiểm tra và điền thông tin chứng từ."
             );
         }
@@ -48,12 +55,17 @@ public class RouterAiService : IRouterAiService
 
             var systemPrompt = """
                 You are a Vietnamese financial receipt & bank-transfer OCR extractor for WIGO.
-                Extract fields and return ONLY valid JSON with these exact keys:
+                Pay close attention to handwritten bills: if handwriting is blurry or ambiguous, output a confidence score below 85.
+                Return ONLY valid JSON with these exact keys:
                 {
                   "merchantName": "string or null",
+                  "merchantConfidence": 0-100,
                   "transactionDate": "YYYY-MM-DD or null",
-                  "totalAmount": number (positive integer in VND, e.g. 125000, or null),
-                  "suggestedDescription": "short Vietnamese summary of items/transfer purpose",
+                  "dateConfidence": 0-100,
+                  "totalAmount": number (positive integer in VND) or null,
+                  "amountConfidence": 0-100,
+                  "suggestedDescription": "short Vietnamese summary",
+                  "descriptionConfidence": 0-100,
                   "suggestedType": "chi" or "thu"
                 }
                 Do not include markdown code fences.
@@ -88,8 +100,23 @@ public class RouterAiService : IRouterAiService
 
             if (!response.IsSuccessStatusCode)
             {
-                return new OcrExtractionResult(true, true, null, null, null, null, "chi",
-                    $"Không thể gọi router.AI ({(int)response.StatusCode}), chuyển sang nhập thủ công.");
+                return new OcrExtractionResult(
+                    FileIndex: fileIndex,
+                    FileName: file.FileName,
+                    Success: true,
+                    IsFallback: true,
+                    MerchantName: null,
+                    MerchantConfidence: 0,
+                    TransactionDate: null,
+                    DateConfidence: 0,
+                    TotalAmount: null,
+                    AmountConfidence: 0,
+                    SuggestedDescription: null,
+                    DescriptionConfidence: 0,
+                    SuggestedType: "chi",
+                    NeedsReview: true,
+                    Message: $"Không thể gọi router.AI ({(int)response.StatusCode}), chuyển sang nhập thủ công."
+                );
             }
 
             var rawJson = await response.Content.ReadAsStringAsync();
@@ -101,20 +128,82 @@ public class RouterAiService : IRouterAiService
             var root = extracted.RootElement;
 
             string? merchant = root.TryGetProperty("merchantName", out var m) && m.ValueKind == JsonValueKind.String ? m.GetString() : null;
+            int mConf = root.TryGetProperty("merchantConfidence", out var mc) && mc.ValueKind == JsonValueKind.Number ? mc.GetInt32() : 70;
+
             string? txDate = root.TryGetProperty("transactionDate", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() : null;
+            int dConf = root.TryGetProperty("dateConfidence", out var dc) && dc.ValueKind == JsonValueKind.Number ? dc.GetInt32() : 70;
+
             decimal? amount = root.TryGetProperty("totalAmount", out var a) && a.ValueKind == JsonValueKind.Number ? a.GetDecimal() : null;
+            int aConf = root.TryGetProperty("amountConfidence", out var ac) && ac.ValueKind == JsonValueKind.Number ? ac.GetInt32() : 70;
+
             string? desc = root.TryGetProperty("suggestedDescription", out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() : null;
+            int sConf = root.TryGetProperty("descriptionConfidence", out var sc) && sc.ValueKind == JsonValueKind.Number ? sc.GetInt32() : 70;
+
             string? txType = root.TryGetProperty("suggestedType", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : "chi";
 
-            return new OcrExtractionResult(true, false, merchant, txDate, amount, desc, txType, "Đã trích xuất dữ liệu từ chứng từ.");
+            bool needsReview = mConf < 85 || dConf < 85 || aConf < 85 || sConf < 85 || amount == null;
+            string statusMsg = needsReview
+                ? "Có trường độ tin cậy < 85% (chữ viết tay/mờ) — Vui lòng kiểm tra lại trước khi gửi."
+                : "Độ tin cậy ≥ 85% — Sẵn sàng xác nhận.";
+
+            return new OcrExtractionResult(
+                FileIndex: fileIndex,
+                FileName: file.FileName,
+                Success: true,
+                IsFallback: false,
+                MerchantName: merchant,
+                MerchantConfidence: mConf,
+                TransactionDate: txDate,
+                DateConfidence: dConf,
+                TotalAmount: amount,
+                AmountConfidence: aConf,
+                SuggestedDescription: desc,
+                DescriptionConfidence: sConf,
+                SuggestedType: txType,
+                NeedsReview: needsReview,
+                Message: statusMsg
+            );
         }
         catch
         {
-            return new OcrExtractionResult(true, true, null, null, null, null, "chi",
-                "Lỗi đọc chứng từ tự động, vui lòng kiểm tra và nhập thủ công.");
+            return new OcrExtractionResult(
+                FileIndex: fileIndex,
+                FileName: file.FileName,
+                Success: true,
+                IsFallback: true,
+                MerchantName: null,
+                MerchantConfidence: 0,
+                TransactionDate: null,
+                DateConfidence: 0,
+                TotalAmount: null,
+                AmountConfidence: 0,
+                SuggestedDescription: null,
+                DescriptionConfidence: 0,
+                SuggestedType: "chi",
+                NeedsReview: true,
+                Message: "Lỗi đọc chứng từ tự động, vui lòng kiểm tra và nhập thủ công."
+            );
         }
     }
+    public async Task<List<OcrExtractionResult>> ExtractReceiptBatchAsync(IReadOnlyList<IFormFile> files)
+    {
+        using var throttler = new SemaphoreSlim(5);
+        var tasks = files.Take(20).Select(async (file, idx) =>
+        {
+            await throttler.WaitAsync();
+            try
+            {
+                return await ExtractReceiptAsync(file, idx);
+            }
+            finally
+            {
+                throttler.Release();
+            }
+        });
 
+        var results = await Task.WhenAll(tasks);
+        return results.OrderBy(r => r.FileIndex).ToList();
+    }
     public async Task<string> AskWigoAsync(string userMessage, string? imageBase64 = null, int? projectId = null)
     {
         var project = projectId.HasValue
@@ -146,8 +235,8 @@ public class RouterAiService : IRouterAiService
             {(string.IsNullOrEmpty(recentLines) ? "Chưa có giao dịch nào." : recentLines)}
             """;
 
-        var apiKey = NormalizeApiKey(_config["RouterAi:ApiKey"]);
-        var baseUrl = (_config["RouterAi:BaseUrl"] ?? "https://api.therouter.ai/v1").TrimEnd('/');
+        var apiKey = _config["RouterAi:ApiKey"];
+        var baseUrl = (_config["RouterAi:BaseUrl"] ?? "https://api.ai-router.dev/v1").TrimEnd('/');
         var model = !string.IsNullOrEmpty(imageBase64)
             ? (_config["RouterAi:VisionModel"] ?? "google/gemini-2.5-flash")
             : (_config["RouterAi:ChatModel"] ?? "google/gemini-2.5-flash");
