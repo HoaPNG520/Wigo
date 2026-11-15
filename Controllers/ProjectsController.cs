@@ -132,7 +132,6 @@ public class ProjectsController : Controller
         var project = await _projectService.GetProjectDetailsAsync(id);
         if (project == null) return NotFound();
 
-        OfficeOpenXml.ExcelPackage.LicenseContext = OfficeOpenXml.LicenseContext.NonCommercial;
 
         using (var package = new OfficeOpenXml.ExcelPackage())
         {
@@ -159,5 +158,16 @@ public class ProjectsController : Controller
 
             return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"GiaoDich_{project.Name}.xlsx");
         }
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "FinanceLead,Admin")]
+    public async Task<IActionResult> ToggleArchive(int id)
+    {
+        var (success, message) = await _projectService.ToggleArchiveAsync(id);
+        if (!success) return NotFound();
+
+        TempData["SuccessMessage"] = message;
+        return RedirectToAction(nameof(Index));
     }
 }
