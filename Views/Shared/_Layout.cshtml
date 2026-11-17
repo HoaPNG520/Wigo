@@ -1,111 +1,18 @@
-﻿<!DOCTYPE html>
+@*
+    Base layout for full-screen pages (landing, login, member flow, public portal).
+    Each page renders its own header, exactly like the screens in the tranbaoanh app.
+*@
+<!DOCTYPE html>
 <html lang="vi">
-
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Wigo</title>
-    <link rel="icon" href="~/brand/favicon.png" />
-    
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet">
-
-    <!-- Tailwind v3 CDN + Configuration -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['"Be Vietnam Pro"', '"Segoe UI"', 'Arial', 'sans-serif'],
-                        },
-                        colors: {
-                            background: '#f8f5ff',
-                            foreground: '#2d2540',
-                            card: '#fffdfb',
-                            primary: { DEFAULT: '#5b2daa', foreground: '#ffffff' },
-                            secondary: { DEFAULT: '#f1eaff', foreground: '#472079' },
-                            muted: { DEFAULT: '#f2eef5', foreground: '#716981' },
-                            accent: { DEFAULT: '#fff0ea', foreground: '#7b3b2e' },
-                            destructive: '#b83b45',
-                            border: '#e5dcef',
-                            input: '#d9cde7',
-                            ring: '#6d45d8',
-                            'brand-purple': '#5b2daa',
-                            'brand-purple-deep': '#25134e',
-                            'brand-indigo': '#6d45d8',
-                            'brand-ink': '#2d2540',
-                            'brand-orange': '#f5a623',
-                            'brand-coral': '#f18a73',
-                            'brand-yellow': '#fbce30',
-                            'brand-cream': '#fff7e8',
-                            'brand-lavender': '#f3eeff',
-                            'brand-peach': '#fff0ea',
-                            success: '#247451',
-                            'success-soft': '#ddf7e7',
-                            warning: '#9b650c',
-                            'warning-soft': '#fff4d9',
-                            'danger-soft': '#fae9ea',
-                            info: '#315f92',
-                            'info-soft': '#eaf1f8',
-                        }
-                    }
-                }
-            }
-    </script>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <partial name="_WigoHead" />
+    @await RenderSectionAsync("Head", required: false)
 </head>
-
-<body class="font-sans antialiased text-brand-ink bg-[#fbf9ff] min-h-screen flex flex-col">
-    <header class="relative z-20 border-b border-primary/10 bg-white/90 backdrop-blur-xl">
-        <div
-            class="mx-auto flex h-[84px] max-w-[1408px] items-center justify-between px-5 sm:px-8 lg:h-[108px] 2xl:px-0">
-            <a href="/" class="flex items-center gap-3 sm:gap-4">
-                <img src="~/brand/live-logo.png" alt="WIGO" class="h-12 w-auto sm:h-14 lg:h-16" />
-                <div>
-                    <strong
-                    class="block text-[24px] leading-none font-extrabold tracking-tight text-brand-purple-deep sm:text-[29px] lg:text-[34px]">WIGO</strong>
-                    <span class="mt-1 hidden text-xs font-semibold text-brand-ink/65 sm:block lg:text-sm">Rõ chữ tin,
-                        trọn chữ tín</span>
-                    </div>
-                </a>
-            
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <div class="flex items-center gap-4">
-                        <span class="text-sm font-medium">@User.Identity.Name</span>
-                        <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
-                            @Html.AntiForgeryToken()
-                            <button type="submit"
-                                    class="inline-flex shrink-0 items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-brand-purple-deep shadow-lift whitespace-nowrap">
-                                Đăng xuất
-                            </button>
-                        </form>
-                    </div>
-                }
-                else
-                {
-                    <a asp-controller="Account" asp-action="Login"
-                       class="inline-flex shrink-0 items-center justify-center rounded-full bg-primary px-6 py-2 text-sm font-semibold text-white transition-all hover:bg-brand-purple-deep shadow-lift whitespace-nowrap gap-1.5 h-11 sm:px-8 lg:h-13 lg:px-10 lg:text-base">
-                        <span>Đăng nhập</span><span class="hidden sm:inline">quản lý</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                             class="w-4 h-4">
-                            <path d="M5 12h14"></path>
-                            <path d="m12 5 7 7-7 7"></path>
-                        </svg>
-                    </a>
-                }
-            </div>
-
-        </header>
-
+<body>
+    <div class="route-enter">
         @RenderBody()
-
-        @await RenderSectionAsync("Scripts", required: false)
-    </body>
-
+    </div>
+    <partial name="_Toast" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
 </html>

@@ -32,5 +32,35 @@ public class Project
 
     public virtual ICollection<Expense> Expenses { get; set; } = new List<Expense>();
     public bool IsArchived { get; set; } = false;
+
+    // ---- WIGO UI fields (see tranbaoanh lib/demo-types.ts → Project) ----
+
+    [StringLength(200)]
+    public string Organization { get; set; } = "Nhóm Nắng Ấm";
+
+    public DateTime? StartDate { get; set; }
+
+    public DateTime? EndDate { get; set; }
+
+    /// <summary>Cổng minh bạch công khai đang bật.</summary>
+    public bool PublicEnabled { get; set; } = true;
+
+    /// <summary>Link nộp chứng từ đang nhận giao dịch mới.</summary>
+    public bool SubmissionsOpen { get; set; } = true;
+
+    [StringLength(200)]
+    public string? Location { get; set; }
+
+    /// <summary>Report line "3. Tác động do ban tổ chức nhập".</summary>
+    [StringLength(500)]
+    public string? ImpactNote { get; set; }
+
+    /// <summary>Public "Kết quả hoạt động" tiles, format: icon|value|label;icon|value|label</summary>
+    [StringLength(500)]
+    public string? ImpactItems { get; set; }
+
+    public virtual ICollection<BudgetCategory> Categories { get; set; } = new List<BudgetCategory>();
+
+    public virtual ICollection<FundingSource> FundingSources { get; set; } = new List<FundingSource>();
     public DateTime? ArchivedAt { get; set; }
 }

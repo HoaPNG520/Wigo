@@ -12,6 +12,9 @@ public class ProjectListViewModel
     public ProjectStatus Status { get; set; }
     public string StatusLabel { get; set; } = string.Empty;
     public int ExpenseCount { get; set; }
+    public int PendingCount { get; set; }
+    public DateTime CreatedDate { get; set; }
+    public DateTime? ArchivedAt { get; set; }
     public decimal UsedBudget { get; set; }
     public decimal RemainingBudget => Budget - UsedBudget;
     public double ProgressPercent => Budget > 0 ? (double)(UsedBudget / Budget * 100) : 0;

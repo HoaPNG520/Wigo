@@ -33,6 +33,16 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Account/Login";
     options.LogoutPath = "/Account/Logout";
     options.AccessDeniedPath = "/Account/Login";
+    // Member pages ("Giao dịch của tôi", "Bổ sung chứng từ") sign in with a phone number instead.
+    options.Events.OnRedirectToLogin = context =>
+    {
+        var path = context.Request.Path.Value ?? string.Empty;
+        var target = path.StartsWith("/Expenses/MyExpenses", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/Expenses/Resubmit", StringComparison.OrdinalIgnoreCase)
+            ? context.RedirectUri.Replace("/Account/Login", "/Account/MemberLogin")
+            : context.RedirectUri;
+        context.Response.Redirect(target);
+        return Task.CompletedTask;
+    };
 });
 
 builder.Services.AddScoped<IExpenseService, ExpenseService>();
@@ -40,6 +50,7 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IPublicPortalService, PublicPortalService>();
 builder.Services.AddScoped<IReportExportService, ReportExportService>();
 builder.Services.AddScoped<IRouterAiService, RouterAiService>();
+builder.Services.AddScoped<IWigoUiService, WigoUiService>();
 
 var app = builder.Build();
 

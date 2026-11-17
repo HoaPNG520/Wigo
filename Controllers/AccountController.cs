@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Wigo.Helpers;
 using Wigo.Models;
 using Wigo.ViewModels;
 using System.Security.Claims;
@@ -26,6 +27,8 @@ public class AccountController : Controller
     [AllowAnonymous]
     public IActionResult Login(string returnUrl = "/")
     {
+        if (User.Identity?.IsAuthenticated == true && (User.IsInRole("FinanceLead") || User.IsInRole("Admin")))
+            return RedirectToAction("Index", "Projects");
         ViewData["ReturnUrl"] = returnUrl;
         return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
@@ -43,9 +46,11 @@ public class AccountController : Controller
 
         if (result.Succeeded)
         {
-            if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+            var signedIn = await _userManager.FindByEmailAsync(model.Email);
+            this.Toast("Đăng nhập thành công", $"Chào mừng {(string.IsNullOrWhiteSpace(signedIn?.FullName) ? model.Email : signedIn!.FullName)} quay lại Nhóm Nắng Ấm.");
+            if (!string.IsNullOrEmpty(model.ReturnUrl) && model.ReturnUrl != "/" && Url.IsLocalUrl(model.ReturnUrl))
                 return Redirect(model.ReturnUrl);
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Projects");
         }
 
         if (result.IsNotAllowed)
@@ -91,6 +96,7 @@ public class AccountController : Controller
         {
             UserName = model.Email,
             Email = model.Email,
+            FullName = model.Name,
             EmailConfirmed = true
         };
 
@@ -104,7 +110,8 @@ public class AccountController : Controller
 
             await _userManager.AddToRoleAsync(user, model.Role);
             await _signInManager.SignInAsync(user, isPersistent: false);
-            return RedirectToAction("Index", "Expenses");
+            this.Toast("Đăng ký thành công", "Tổ chức của bạn đã được tạo.");
+            return model.Role == "Member" ? RedirectToAction("Create", "Expenses") : RedirectToAction("Index", "Projects");
         }
 
         foreach (var error in result.Errors)
@@ -195,4 +202,19 @@ public class AccountController : Controller
     }
 
 
+
+    /// <summary>AdminLogin "forgot" mode.</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult ForgotPassword() => View();
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public IActionResult ForgotPassword(string? email)
+    {
+        // Email delivery is not configured yet; the screen behaves like the React app.
+        this.Toast("Đã gửi hướng dẫn khôi phục", "Hãy kiểm tra hộp thư và thư mục spam của bạn.");
+        return RedirectToAction(nameof(Login));
+    }
 }

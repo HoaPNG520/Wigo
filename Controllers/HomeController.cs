@@ -13,19 +13,8 @@ public class HomeController : Controller
         _logger = logger;
     }
 
-    public IActionResult Index()
-    {
-        if (User.Identity?.IsAuthenticated == true)
-        {
-            if (User.IsInRole("FinanceLead") || User.IsInRole("Admin"))
-                return RedirectToAction("Index", "Expenses");
-            if (User.IsInRole("Member"))
-                return RedirectToAction("Submit", "Member");
-            if (User.IsInRole("Sponsor") || User.IsInRole("Public"))
-                return RedirectToAction("Portal", "Public");
-        }
-        return View(); // Landing page with role launcher
-    }
+    /// <summary>DemoLauncher — always shown, like the React app ("Trang chủ" in the sidebar returns here).</summary>
+    public IActionResult Index() => View();
 
     public IActionResult Privacy()
     {

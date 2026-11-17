@@ -1,3 +1,4 @@
+using Wigo.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Wigo.Services;
@@ -5,33 +6,39 @@ using Wigo.ViewModels;
 
 namespace Wigo.Controllers;
 
+/// <summary>Tracking links sent to members after they submit (wigo.vn/track/{token}).</summary>
 [AllowAnonymous]
 public class PublicController : Controller
 {
-    private readonly IPublicPortalService _portalService;
+    private readonly IWigoUiService _ui;
 
-    public PublicController(IPublicPortalService portalService)
+    public PublicController(IWigoUiService ui)
     {
-        _portalService = portalService;
+        _ui = ui;
     }
 
     [HttpGet]
+    [Route("Public/Portal")]
+    [Route("track/{token}")]
     public async Task<IActionResult> Portal(string? token)
     {
-        var vm = await _portalService.GetPortalAsync(token);
-        return View(vm);
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction(nameof(Track));
+        var expense = await _ui.GetExpenseByTokenAsync(token.Trim());
+        if (expense == null)
+            return View("Track", new TrackingPortalViewModel { Token = token, ErrorMessage = "Mã theo dõi không hợp lệ hoặc đã hết hạn." });
+        this.RememberTracking(expense.TrackingToken);
+        var vm = await _ui.GetExpenseAsync(expense.Id);
+        return View("~/Views/Portal/Expense.cshtml", vm);
     }
 
     [HttpGet]
-    public IActionResult Track()
-    {
-        return View(new TrackingPortalViewModel());
-    }
+    public IActionResult Track() => View(new TrackingPortalViewModel());
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult Track(TrackingPortalViewModel model)
     {
-        if (!ModelState.IsValid) return View(model);
+        if (string.IsNullOrWhiteSpace(model.Token)) return View(model);
         return RedirectToAction(nameof(Portal), new { token = model.Token });
     }
 }

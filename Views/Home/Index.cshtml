@@ -1,127 +1,71 @@
-﻿@{
+﻿@*
+    Landing page — port of <DemoLauncher /> (components/product/launcher.tsx).
+*@
+@{
     ViewData["Title"] = "WIGO — Rõ chữ tin, trọn chữ tín";
+    Layout = "_Layout";
+    var roles = new[]
+    {
+        (Icon: "user-round", Title: "Người phụ trách tài chính", Description: "Duyệt Thu · Chi, quản lý ngân sách và báo cáo.", Action: "Đăng nhập quản lý", Href: Url.Action("Login", "Account"), Featured: true),
+        (Icon: "file-up", Title: "Thành viên dự án", Description: "Nộp chứng từ và theo dõi trạng thái xử lý.", Action: "Nộp giao dịch", Href: Url.Action("Create", "Expenses"), Featured: false),
+        (Icon: "building-2", Title: "Nhà tài trợ", Description: "Xem số liệu đã duyệt và chứng từ công khai.", Action: "Xem cổng minh bạch", Href: Url.Action("Organization", "Portal", new { slug = "nhomnangam" }), Featured: false),
+    };
 }
 
 <main class="relative min-h-screen overflow-hidden bg-[#fbf9ff]">
-    <!-- Top Header Bar -->
     <header class="relative z-20 border-b border-primary/8 bg-white/90 backdrop-blur-xl">
         <div class="mx-auto flex h-[84px] max-w-[1408px] items-center justify-between px-5 sm:px-8 lg:h-[108px] 2xl:px-0">
             <a asp-controller="Home" asp-action="Index" class="flex items-center gap-3 sm:gap-4">
-                <img src="~/brand/uii-mark.png" alt="Biểu tượng WIGO" class="h-12 w-auto sm:h-14 lg:h-16" />
+                <img src="~/brand/uii-mark.png" alt="Biểu tượng WIGO" width="512" height="291" class="h-12 w-auto sm:h-14 lg:h-16" />
                 <div>
                     <strong class="block text-[24px] leading-none font-extrabold tracking-[-0.045em] text-brand-purple-deep sm:text-[29px] lg:text-[34px]">WIGO</strong>
                     <span class="mt-1 hidden text-xs font-semibold text-brand-ink/65 sm:block lg:text-sm">Rõ chữ tin, trọn chữ tín</span>
                 </div>
             </a>
-
-            <a asp-controller="Account" asp-action="Login"
-               class="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-[0_14px_32px_rgb(91_45_170/26%)] transition hover:-translate-y-0.5 hover:bg-brand-purple-deep sm:px-7 lg:h-[52px] lg:px-9 lg:text-base">
-                <span>Đăng nhập</span>
-                <span class="hidden sm:inline">quản lý</span>
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary h-11 rounded-full px-4 text-sm shadow-[0_14px_32px_rgb(91_45_170/26%)] sm:px-7 lg:h-13 lg:px-9 lg:text-base"><span>Đăng nhập</span><span class="hidden sm:inline">quản lý</span><i data-lucide="arrow-right"></i></a>
         </div>
     </header>
 
-    <!-- Layered Gradient & Rotated Rounded-Rectangle Background -->
     <div class="pointer-events-none absolute inset-x-0 top-[84px] h-[calc(100%-84px)] overflow-hidden lg:top-[108px] lg:h-[calc(100%-108px)]">
-        <div class="wigo-launcher-bg absolute inset-0"></div>
-        <div class="wigo-frame-tl-outer"></div>
-        <div class="wigo-frame-tl-inner"></div>
-        <div class="wigo-frame-br-outer"></div>
-        <div class="wigo-frame-br-inner"></div>
+        <div class="absolute inset-0 bg-[linear-gradient(128deg,rgba(255,248,226,.96)_0%,rgba(255,255,255,.56)_42%,rgba(242,235,255,.94)_100%)]"></div>
+        <div class="absolute -top-40 -left-52 h-[460px] w-[540px] rotate-[-14deg] rounded-[92px] border-[3px] border-brand-yellow/45"></div>
+        <div class="absolute -top-32 -left-40 h-[420px] w-[500px] rotate-[-14deg] rounded-[86px] border-[54px] border-brand-yellow/10"></div>
+        <div class="absolute -right-56 -bottom-64 h-[560px] w-[620px] rotate-[-18deg] rounded-[110px] border-[3px] border-brand-yellow/45"></div>
+        <div class="absolute -right-44 -bottom-52 h-[520px] w-[580px] rotate-[-18deg] rounded-[104px] border-[64px] border-primary/9"></div>
     </div>
 
-    <!-- Main 2-Column Hero -->
     <section class="relative z-10 mx-auto grid max-w-[1408px] gap-14 px-5 py-12 sm:px-8 lg:min-h-[calc(100vh-108px)] lg:py-12 xl:grid-cols-[minmax(0,1fr)_minmax(610px,1.04fr)] xl:items-center xl:gap-[60px] 2xl:px-0">
-        <!-- Left Column -->
         <div class="max-w-[760px] py-4 xl:-translate-y-[72px] xl:pl-5">
-            <p class="eyebrow inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/90 px-5 py-3 text-primary shadow-[0_10px_24px_rgb(55_27_92/16%)]">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
-                Quản lý tài trợ cộng đồng
-            </p>
-
+            <p class="eyebrow inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/90 px-5 py-3 text-primary shadow-[0_10px_24px_rgb(55_27_92/16%)]"><i data-lucide="sparkles" class="size-[15px]"></i> Quản lý tài trợ cộng đồng</p>
             <h1 class="mt-7 text-[50px] leading-[.98] font-extrabold tracking-[-0.055em] sm:text-[68px] lg:text-[88px] xl:text-[104px]">
                 <span class="block text-brand-purple-deep">Rõ chữ tin,</span>
                 <span class="mt-3 block bg-gradient-to-r from-[#7145e7] via-[#c16eaa] to-[#f0804f] bg-clip-text text-transparent">Trọn chữ tín</span>
             </h1>
-
-            <p class="mt-8 max-w-2xl text-[15px] leading-7 font-medium text-brand-ink/70 lg:text-base">
-                Theo dõi tiền vào, tiền ra và chứng từ của từng dự án trên một hệ thống.
-            </p>
+            <p class="mt-8 max-w-2xl text-[15px] leading-7 font-medium text-brand-ink/70 lg:text-base">Theo dõi tiền vào, tiền ra và chứng từ của từng dự án trên một hệ thống.</p>
         </div>
 
-        <!-- Right Column: Role Selector Card -->
         <div class="relative lg:justify-self-stretch">
             <div class="absolute -inset-7 rounded-[32px] bg-white/50 blur-2xl"></div>
             <div class="relative overflow-hidden rounded-2xl border border-primary/10 bg-white/95 p-5 shadow-[0_30px_85px_rgb(55_27_92/14%)] sm:p-8 lg:p-10">
                 <div class="border-b border-primary/8 pb-6 lg:pb-8">
-                    <p class="text-[24px] font-extrabold tracking-[-0.04em] text-primary lg:text-[29px]">
-                        WIGO <span class="text-base font-bold text-brand-ink lg:text-lg">· Where it goes</span>
-                    </p>
+                    <p class="text-[24px] font-extrabold tracking-[-0.04em] text-primary lg:text-[29px]">WIGO <span class="text-base font-bold text-brand-ink lg:text-lg">· Where it goes</span></p>
                 </div>
-
                 <div class="mt-5 space-y-4 lg:mt-6">
-                    <!-- Role 1: Người phụ trách tài chính (Featured) -->
-                    <article class="rounded-xl border border-primary/20 bg-brand-lavender/45 p-4 transition-colors lg:p-5">
-                        <div class="flex items-start gap-3.5">
-                            <span class="brand-gradient grid h-10 w-10 shrink-0 place-items-center rounded-full text-white shadow-md lg:h-11 lg:w-11">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                            </span>
-                            <div class="min-w-0 flex-1">
-                                <h3 class="text-sm font-bold text-brand-ink lg:text-[15px]">Người phụ trách tài chính</h3>
-                                <p class="mt-1 text-[11px] leading-5 text-muted-foreground lg:text-xs">Duyệt Thu · Chi, quản lý ngân sách và báo cáo.</p>
+                    @foreach (var role in roles)
+                    {
+                        <article class="rounded-xl border p-4 transition-colors lg:p-5 @(role.Featured ? "border-primary/20 bg-brand-lavender/45" : "border-primary/9 bg-white hover:border-primary/20")">
+                            <div class="flex items-start gap-3.5">
+                                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full lg:h-11 lg:w-11 [&_svg]:h-[18px] [&_svg]:w-[18px] @(role.Featured ? "brand-gradient text-white shadow-md" : "bg-secondary text-primary")"><i data-lucide="@role.Icon"></i></span>
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="text-sm font-bold text-brand-ink lg:text-[15px]">@role.Title</h3>
+                                    <p class="mt-1 text-[11px] leading-5 text-muted-foreground lg:text-xs">@role.Description</p>
+                                </div>
                             </div>
-                        </div>
-                        <a asp-controller="Account" asp-action="Login"
-                           class="mt-4 flex h-9 w-full items-center justify-between rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-[0_8px_20px_rgb(91_45_170/18%)] transition hover:bg-brand-purple-deep lg:h-10 lg:text-sm">
-                            <span>Đăng nhập quản lý</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                        </a>
-                    </article>
-
-                    <!-- Role 2: Thành viên dự án -->
-                    <article class="rounded-xl border border-primary/9 bg-white p-4 transition-colors hover:border-primary/20 lg:p-5">
-                        <div class="flex items-start gap-3.5">
-                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-primary lg:h-11 lg:w-11">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg>
-                            </span>
-                            <div class="min-w-0 flex-1">
-                                <h3 class="text-sm font-bold text-brand-ink lg:text-[15px]">Thành viên dự án</h3>
-                                <p class="mt-1 text-[11px] leading-5 text-muted-foreground lg:text-xs">Nộp chứng từ và theo dõi trạng thái xử lý.</p>
-                            </div>
-                        </div>
-                        <a asp-controller="Expenses" asp-action="Create"
-                           class="mt-4 flex h-9 w-full items-center justify-between rounded-full border border-input bg-white px-5 text-xs font-semibold text-brand-ink transition hover:bg-secondary lg:h-10 lg:text-sm">
-                            <span>Nộp giao dịch</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                        </a>
-                    </article>
-
-                    <!-- Role 3: Nhà tài trợ -->
-                    <article class="rounded-xl border border-primary/9 bg-white p-4 transition-colors hover:border-primary/20 lg:p-5">
-                        <div class="flex items-start gap-3.5">
-                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-primary lg:h-11 lg:w-11">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>
-                            </span>
-                            <div class="min-w-0 flex-1">
-                                <h3 class="text-sm font-bold text-brand-ink lg:text-[15px]">Nhà tài trợ</h3>
-                                <p class="mt-1 text-[11px] leading-5 text-muted-foreground lg:text-xs">Xem số liệu đã duyệt và chứng từ công khai.</p>
-                            </div>
-                        </div>
-                        <a asp-controller="Portal" asp-action="Organization" asp-route-slug="nhomnangam"
-                           class="mt-4 flex h-9 w-full items-center justify-between rounded-full border border-input bg-white px-5 text-xs font-semibold text-brand-ink transition hover:bg-secondary lg:h-10 lg:text-sm">
-                            <span>Xem cổng minh bạch</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                        </a>
-                    </article>
+                            <a href="@role.Href" class="btn @(role.Featured ? "btn-primary shadow-[0_8px_20px_rgb(91_45_170/18%)]" : "btn-outline") mt-4 h-9 w-full justify-between rounded-full px-5 text-xs lg:h-10 lg:text-sm">@role.Action<i data-lucide="arrow-right"></i></a>
+                        </article>
+                    }
                 </div>
-
-                <!-- Mint Trust Footer -->
-                <div class="mt-5 flex items-start gap-3 rounded-xl bg-success-soft/75 p-4 text-xs leading-5 text-success lg:p-5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 shrink-0"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-                    <p>Số liệu công khai chỉ gồm các khoản đã được ghi nhận.</p>
-                </div>
+                <div class="mt-5 flex items-start gap-3 rounded-xl bg-success-soft/75 p-4 text-xs leading-5 text-success lg:p-5"><i data-lucide="shield-check" class="mt-0.5 size-[17px]"></i><p>Số liệu công khai chỉ gồm các khoản đã được ghi nhận.</p></div>
             </div>
         </div>
     </section>

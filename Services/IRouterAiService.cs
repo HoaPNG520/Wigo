@@ -1,4 +1,4 @@
-namespace Wigo.Services;
+﻿namespace Wigo.Services;
 
 public record OcrExtractionResult(
     int FileIndex,
@@ -15,8 +15,15 @@ public record OcrExtractionResult(
     int DescriptionConfidence,
     string? SuggestedType,
     bool NeedsReview,
-    string? Message
+    string? Message,
+    // Extra fields used by the "Kiểm tra thông tin" step (MemberReview)
+    string? InvoiceNumber = null,
+    int InvoiceConfidence = 0,
+    string? TransactionTime = null,
+    IReadOnlyList<OcrLineItem>? Items = null
 );
+
+public record OcrLineItem(string Name, int Quantity, decimal UnitPrice);
 
 public interface IRouterAiService
 {

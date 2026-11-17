@@ -28,6 +28,9 @@ public class ProjectService : IProjectService
                 Status = p.Status,
                 StatusLabel = p.Status == ProjectStatus.Active ? "Hoạt động" : p.Status == ProjectStatus.Preparing ? "Đang chuẩn bị" : p.Status == ProjectStatus.Closed ? "Đã đóng" : "Không xác định",
                 ExpenseCount = p.Expenses.Count,
+                PendingCount = p.Expenses.Count(e => e.Status == ExpenseStatus.Pending || e.Status == ExpenseStatus.NeedsMore),
+                CreatedDate = p.CreatedDate,
+                ArchivedAt = p.ArchivedAt,
                 UsedBudget = p.Expenses.Sum(e => e.Amount)
             })
             .ToListAsync();

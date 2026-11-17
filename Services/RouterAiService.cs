@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -66,7 +66,11 @@ public class RouterAiService : IRouterAiService
                   "amountConfidence": 0-100,
                   "suggestedDescription": "short Vietnamese summary",
                   "descriptionConfidence": 0-100,
-                  "suggestedType": "chi" or "thu"
+                  "suggestedType": "chi" or "thu",
+                  "invoiceNumber": "string or null",
+                  "invoiceConfidence": 0-100,
+                  "transactionTime": "HH:mm or null",
+                  "items": [ { "name": "string", "quantity": integer, "unitPrice": number } ]
                 }
                 Do not include markdown code fences.
                 """;
@@ -141,6 +145,22 @@ public class RouterAiService : IRouterAiService
 
             string? txType = root.TryGetProperty("suggestedType", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : "chi";
 
+            string? invoice = root.TryGetProperty("invoiceNumber", out var inv) && inv.ValueKind == JsonValueKind.String ? inv.GetString() : null;
+            int iConf = root.TryGetProperty("invoiceConfidence", out var ic) && ic.ValueKind == JsonValueKind.Number ? ic.GetInt32() : 0;
+            string? txTime = root.TryGetProperty("transactionTime", out var tt) && tt.ValueKind == JsonValueKind.String ? tt.GetString() : null;
+            var items = new List<OcrLineItem>();
+            if (root.TryGetProperty("items", out var its) && its.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var it in its.EnumerateArray())
+                {
+                    var name = it.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null;
+                    if (string.IsNullOrWhiteSpace(name)) continue;
+                    var qty = it.TryGetProperty("quantity", out var q) && q.ValueKind == JsonValueKind.Number && q.TryGetInt32(out var qi) ? qi : 1;
+                    var price = it.TryGetProperty("unitPrice", out var up) && up.ValueKind == JsonValueKind.Number ? up.GetDecimal() : 0;
+                    items.Add(new OcrLineItem(name!, qty, price));
+                }
+            }
+
             bool needsReview = mConf < 85 || dConf < 85 || aConf < 85 || sConf < 85 || amount == null;
             string statusMsg = needsReview
                 ? "Có trường độ tin cậy < 85% (chữ viết tay/mờ) — Vui lòng kiểm tra lại trước khi gửi."
@@ -161,7 +181,11 @@ public class RouterAiService : IRouterAiService
                 DescriptionConfidence: sConf,
                 SuggestedType: txType,
                 NeedsReview: needsReview,
-                Message: statusMsg
+                Message: statusMsg,
+                InvoiceNumber: invoice,
+                InvoiceConfidence: iConf,
+                TransactionTime: txTime,
+                Items: items
             );
         }
         catch

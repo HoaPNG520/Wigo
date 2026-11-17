@@ -42,4 +42,52 @@ public class Expense
     public string? CreatedByUserId { get; set; }
 
     public virtual User? CreatedByUser { get; set; }
+
+    // ---- WIGO UI fields (see tranbaoanh lib/demo-types.ts → Expense) ----
+
+    [StringLength(100)]
+    public string? SubmitterName { get; set; }
+
+    [StringLength(100)]
+    public string? PayerName { get; set; }
+
+    /// <summary>Đơn vị bán hàng / nguồn thu.</summary>
+    [StringLength(200)]
+    public string? Vendor { get; set; }
+
+    [StringLength(100)]
+    public string? InvoiceNumber { get; set; }
+
+    /// <summary>Budget category name (BudgetCategory.Name) or income source label.</summary>
+    [StringLength(100)]
+    public string? Category { get; set; }
+
+    [StringLength(150)]
+    public string? FundingSourceName { get; set; }
+
+    [StringLength(200)]
+    public string? Activity { get; set; }
+
+    /// <summary>Date/time printed on the receipt (CreatedDate is when it was submitted).</summary>
+    public DateTime? TransactionDate { get; set; }
+
+    /// <summary>Comma separated: transfer,invoice,ecommerce,invoice_pdf</summary>
+    [StringLength(100)]
+    public string? EvidenceKinds { get; set; }
+
+    /// <summary>All uploaded files, separated by '|'. ReceiptUrl keeps the first one.</summary>
+    [Column(TypeName = "nvarchar(MAX)")]
+    public string? EvidenceUrls { get; set; }
+
+    /// <summary>JSON array of { name, quantity, unitPrice }.</summary>
+    [Column(TypeName = "nvarchar(MAX)")]
+    public string? ItemsJson { get; set; }
+
+    /// <summary>Note from the finance lead shown to the submitter.</summary>
+    [StringLength(500)]
+    public string? ReviewNote { get; set; }
+
+    /// <summary>none | duplicate | budget | category | missing</summary>
+    [StringLength(20)]
+    public string? Risk { get; set; }
 }

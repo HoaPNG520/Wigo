@@ -1,25 +1,20 @@
-﻿@model ErrorViewModel
+@model ErrorViewModel
+@* Error page — styled like <PublicOffline /> (components/product/public-portal.tsx). *@
 @{
-    ViewData["Title"] = "Error";
+    ViewData["Title"] = "Đã có lỗi xảy ra";
+    Layout = "_Layout";
 }
-
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
-
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
-    </p>
-}
-
-<h3>Development Mode</h3>
-<p>
-    Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
-</p>
-<p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
-</p>
+<main class="public-workspace app-canvas min-h-screen">
+    <partial name="_PublicHeader" />
+    <div class="mx-auto grid max-w-xl place-items-center px-5 py-24 text-center">
+        <span class="grid h-14 w-14 place-items-center rounded-2xl bg-danger-soft text-destructive"><i data-lucide="triangle-alert" class="size-6"></i></span>
+        <p class="mt-5 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Lỗi hệ thống</p>
+        <h1 class="mt-2 text-3xl font-semibold tracking-[-0.05em] text-brand-ink">Không thể xử lý yêu cầu</h1>
+        <p class="mt-3 text-sm leading-6 text-muted-foreground">Vui lòng thử lại sau ít phút. Nếu lỗi tiếp diễn, hãy liên hệ người phụ trách.</p>
+        @if (Model?.ShowRequestId == true)
+        {
+            <p class="mt-4 rounded-lg bg-muted px-3 py-2 font-mono text-[11px] text-muted-foreground">Request ID: @Model.RequestId</p>
+        }
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline mt-6">Về trang chủ</a>
+    </div>
+</main>

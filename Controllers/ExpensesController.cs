@@ -1,5 +1,9 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Wigo.Helpers;
+using Wigo.Models;
 using Wigo.Models.Enums;
 using Wigo.Services;
 using Wigo.ViewModels;
@@ -11,39 +15,143 @@ public class ExpensesController : Controller
 {
     private readonly IExpenseService _expenseService;
     private readonly IRouterAiService _routerAiService;
+    private readonly IWigoUiService _ui;
+    private readonly UserManager<User> _userManager;
 
-    public ExpensesController(IExpenseService expenseService, IRouterAiService routerAiService)
+    public ExpensesController(IExpenseService expenseService, IRouterAiService routerAiService, IWigoUiService ui, UserManager<User> userManager)
     {
         _expenseService = expenseService;
         _routerAiService = routerAiService;
+        _ui = ui;
+        _userManager = userManager;
+    }
+
+    // ---------------------------------------------------------------- admin: ExpensesList / ExpenseReview
+
+    [HttpGet]
+    [Authorize(Roles = "FinanceLead,Admin")]
+    public async Task<IActionResult> Index(int? projectId)
+    {
+        projectId ??= Request.ActiveProjectId() ?? await _ui.DefaultProjectIdAsync();
+        if (projectId == null) return RedirectToAction("Index", "Projects");
+        var vm = await _ui.GetProjectPageAsync(projectId.Value);
+        if (vm == null) return NotFound();
+        this.RememberProject(vm.Project.Id);
+        return View(vm);
     }
 
     [HttpGet]
     [Authorize(Roles = "FinanceLead,Admin")]
-    public async Task<IActionResult> Index(int? projectId, ExpenseStatus? status, string? type)
+    public async Task<IActionResult> Details(int? id)
     {
-        var vm = await _expenseService.GetExpensesAsync(projectId, status, type);
-        ViewData["CurrentType"] = type;
-        ViewData["CurrentStatus"] = status;
-        ViewData["CurrentProjectId"] = projectId;
+        if (id == null) return NotFound();
+        var vm = await _ui.GetExpenseAsync(id.Value);
+        if (vm == null) return NotFound();
+        this.RememberProject(vm.Project.Id);
         return View(vm);
     }
 
-    [HttpGet]
-    public async Task<IActionResult> MyExpenses()
+    /// <summary>Decision from the approval panel: approve | more | reject.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "FinanceLead,Admin")]
+    public async Task<IActionResult> Decide(int id, string decision, string? note)
     {
-        var vm = await _expenseService.GetExpensesAsync(null, null, null);
-        return View(vm);
+        var expense = await _ui.DecideAsync(id, decision, note);
+        if (expense == null) return NotFound();
+        switch (decision)
+        {
+            case "approve":
+                this.Toast($"{expense.Code} đã được ghi nhận", "Ngân sách, báo cáo và Cổng minh bạch đã cập nhật.");
+                return RedirectToAction("Details", "Projects", new { id = expense.ProjectId });
+            case "more":
+                this.Toast("Đã yêu cầu bổ sung", "Người gửi sẽ thấy ghi chú trong trang theo dõi giao dịch.", "warning");
+                break;
+            default:
+                this.Toast($"Đã từ chối {expense.TypeLabel}", "Giao dịch này không được tính vào sổ và báo cáo.", "neutral");
+                break;
+        }
+        return RedirectToAction(nameof(Index), new { projectId = expense.ProjectId });
     }
 
+    // ---------------------------------------------------------------- member: MemberSubmit → MemberReview → MemberSuccess
+
     [HttpGet]
-    public async Task<IActionResult> Create()
+    [AllowAnonymous]
+    public async Task<IActionResult> Create(int? projectId)
     {
-        ViewData["Projects"] = await _expenseService.GetProjectsForDropdownAsync();
-        return View(new ExpenseCreateViewModel());
+        projectId ??= await _ui.DefaultProjectIdAsync();
+        var project = projectId == null ? null : await _ui.GetProjectAsync(projectId.Value);
+        if (project == null) return NotFound();
+        ViewData["MemberName"] = await CurrentMemberNameAsync();
+        return View(project);
     }
 
     [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(60_000_000)]
+    public async Task<IActionResult> Create(WigoSubmitInput input)
+    {
+        var (success, error, expenseId) = await _ui.SubmitAsync(input, User.FindFirstValue(ClaimTypes.NameIdentifier));
+        if (!success)
+        {
+            this.Toast("Chưa gửi được giao dịch", error, "warning");
+            return RedirectToAction(nameof(Create), new { projectId = input.ProjectId });
+        }
+        this.Toast($"UII-{expenseId:D4} đã được gửi", "Đường dẫn theo dõi riêng đã sẵn sàng.");
+        var created = await _ui.GetExpenseAsync(expenseId);
+        this.RememberTracking(created?.Expense.TrackingToken);
+        return RedirectToAction(nameof(Submitted), new { token = created?.Expense.TrackingToken });
+    }
+
+    /// <summary>MemberSuccess — addressed by the private tracking token, not by id.</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> Submitted(string token)
+    {
+        var expense = string.IsNullOrWhiteSpace(token) ? null : await _ui.GetExpenseByTokenAsync(token);
+        if (expense == null) return NotFound();
+        var vm = await _ui.GetExpenseAsync(expense.Id);
+        return View(vm);
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> MyExpenses(int? projectId)
+    {
+        var vm = await _ui.GetMemberBillsAsync(User.FindFirstValue(ClaimTypes.NameIdentifier), await CurrentMemberNameAsync(), projectId, Request.TrackedTokens());
+        return View(vm);
+    }
+
+    private Task<bool> CanResubmitAsync(int id) =>
+        _ui.CanResubmitAsync(id, User.FindFirstValue(ClaimTypes.NameIdentifier), User.IsInRole("FinanceLead") || User.IsInRole("Admin"), Request.TrackedTokens());
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> Resubmit(int id)
+    {
+        if (!await CanResubmitAsync(id)) return NotFound();
+        var vm = await _ui.GetExpenseAsync(id);
+        if (vm == null) return NotFound();
+        return View(vm);
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Resubmit(int id, List<IFormFile>? files)
+    {
+        if (!await CanResubmitAsync(id)) return NotFound();
+        if (await _ui.ResubmitAsync(id, files))
+            this.Toast("Đã bổ sung ảnh mới", "Ảnh cũ vẫn được giữ trong lịch sử để người phụ trách đối chiếu.");
+        else
+            this.Toast("Chưa gửi được ảnh", "File trùng với chứng từ đã nộp hoặc chưa chọn file.", "warning");
+        return RedirectToAction(nameof(MyExpenses));
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ExtractOcr(IFormFile? file)
     {
@@ -54,34 +162,10 @@ public class ExpensesController : Controller
         return Ok(result);
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(ExpenseCreateViewModel model)
+    private async Task<string?> CurrentMemberNameAsync()
     {
-        if (!ModelState.IsValid)
-        {
-            ViewData["Projects"] = await _expenseService.GetProjectsForDropdownAsync();
-            return View(model);
-        }
-
-        var (success, errorMessage) = await _expenseService.CreateExpenseWithValidationAsync(model);
-        if (!success)
-        {
-            ModelState.AddModelError(string.Empty, errorMessage ?? "Không thể lưu giao dịch.");
-            ViewData["Projects"] = await _expenseService.GetProjectsForDropdownAsync();
-            return View(model);
-        }
-
-        TempData["SuccessMessage"] = "Đã gửi giao dịch thành công! Chứng từ đang chờ người phụ trách duyệt.";
-        return RedirectToAction(nameof(MyExpenses));
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> Details(int? id)
-    {
-        var vm = await _expenseService.GetExpenseDetailsAsync(id);
-        if (vm == null) return NotFound();
-        return View(vm);
+        var user = await _userManager.GetUserAsync(User);
+        return string.IsNullOrWhiteSpace(user?.FullName) ? User.Identity?.Name : user!.FullName;
     }
 
     [HttpGet]
@@ -125,12 +209,7 @@ public class ExpensesController : Controller
 
     [HttpGet]
     [Authorize(Roles = "FinanceLead,Admin")]
-    public async Task<IActionResult> Review(int? id)
-    {
-        var vm = await _expenseService.GetExpenseForReviewAsync(id);
-        if (vm == null) return NotFound();
-        return View(vm);
-    }
+    public IActionResult Review(int? id) => RedirectToAction(nameof(Details), new { id });
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "FinanceLead,Admin")]
@@ -142,6 +221,7 @@ public class ExpensesController : Controller
         return View(model);
     }
     [HttpPost]
+    [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ExtractOcrBatch(List<IFormFile>? files)
     {

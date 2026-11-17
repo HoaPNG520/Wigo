@@ -17,6 +17,8 @@ public class WigoDbContext : IdentityDbContext<User>
     public DbSet<Expense> Expenses { get; set; } = null!;
     public DbSet<TrackingToken> TrackingTokens { get; set; } = null!;
     public DbSet<Report> Reports { get; set; } = null!;
+    public DbSet<BudgetCategory> BudgetCategories { get; set; } = null!;
+    public DbSet<FundingSource> FundingSources { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -66,6 +68,20 @@ public class WigoDbContext : IdentityDbContext<User>
         modelBuilder.Entity<Report>()
             .Property(r => r.Parameters)
             .HasColumnType("nvarchar(MAX)");
+
+        modelBuilder.Entity<BudgetCategory>()
+            .HasOne(c => c.Project)
+            .WithMany(p => p.Categories)
+            .HasForeignKey(c => c.ProjectId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<FundingSource>()
+            .HasOne(f => f.Project)
+            .WithMany(p => p.FundingSources)
+            .HasForeignKey(f => f.ProjectId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Project>().Property(p => p.Organization).HasDefaultValue("Nhóm Nắng Ấm");
 
         SeedData(modelBuilder);
     }
