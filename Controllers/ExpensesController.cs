@@ -17,13 +17,21 @@ public class ExpensesController : Controller
     private readonly IRouterAiService _routerAiService;
     private readonly IWigoUiService _ui;
     private readonly UserManager<User> _userManager;
+    private readonly IProjectAccessService _access;
 
-    public ExpensesController(IExpenseService expenseService, IRouterAiService routerAiService, IWigoUiService ui, UserManager<User> userManager)
+    public ExpensesController(IExpenseService expenseService, IRouterAiService routerAiService, IWigoUiService ui, UserManager<User> userManager, IProjectAccessService access)
     {
         _expenseService = expenseService;
         _routerAiService = routerAiService;
         _ui = ui;
         _userManager = userManager;
+        _access = access;
+    }
+
+    private IActionResult NoAccess(int? projectId = null)
+    {
+        this.Toast("Bạn không có quyền với dự án này", "Liên hệ Trưởng dự án để được cấp quyền.", "warning");
+        return projectId == null ? RedirectToAction("Index", "Projects") : RedirectToAction("Details", "Projects", new { id = projectId });
     }
 
     // ---------------------------------------------------------------- admin: ExpensesList / ExpenseReview
@@ -34,8 +42,11 @@ public class ExpensesController : Controller
     {
         projectId ??= Request.ActiveProjectId() ?? await _ui.DefaultProjectIdAsync();
         if (projectId == null) return RedirectToAction("Index", "Projects");
+        var role = await _access.RoleAsync(User, projectId.Value);
+        if (role == null) { Response.Cookies.Delete("wigo_project"); return NoAccess(); }
         var vm = await _ui.GetProjectPageAsync(projectId.Value);
         if (vm == null) return NotFound();
+        vm.Role = role;
         this.RememberProject(vm.Project.Id);
         return View(vm);
     }
@@ -47,6 +58,9 @@ public class ExpensesController : Controller
         if (id == null) return NotFound();
         var vm = await _ui.GetExpenseAsync(id.Value);
         if (vm == null) return NotFound();
+        var role = await _access.RoleAsync(User, vm.Project.Id);
+        if (role == null) return NoAccess();
+        vm.Role = role;
         this.RememberProject(vm.Project.Id);
         return View(vm);
     }
@@ -57,6 +71,13 @@ public class ExpensesController : Controller
     [Authorize(Roles = "FinanceLead,Admin")]
     public async Task<IActionResult> Decide(int id, string decision, string? note)
     {
+        var current = await _ui.GetExpenseAsync(id);
+        if (current == null) return NotFound();
+        if (!WigoRoles.CanApprove(await _access.RoleAsync(User, current.Project.Id)))
+        {
+            this.Toast("Bạn chỉ có quyền xem", "Chỉ Trưởng dự án hoặc Người duyệt mới xử lý được giao dịch.", "warning");
+            return RedirectToAction(nameof(Details), new { id });
+        }
         var expense = await _ui.DecideAsync(id, decision, note);
         if (expense == null) return NotFound();
         switch (decision)

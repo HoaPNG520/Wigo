@@ -19,6 +19,10 @@ public class WigoDbContext : IdentityDbContext<User>
     public DbSet<Report> Reports { get; set; } = null!;
     public DbSet<BudgetCategory> BudgetCategories { get; set; } = null!;
     public DbSet<FundingSource> FundingSources { get; set; } = null!;
+    public DbSet<AuditLog> AuditLogs { get; set; } = null!;
+    public DbSet<LeadNotification> LeadNotifications { get; set; } = null!;
+    public DbSet<ProjectMember> ProjectMembers { get; set; } = null!;
+    public DbSet<OrganizationProfile> OrganizationProfiles { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -82,6 +86,17 @@ public class WigoDbContext : IdentityDbContext<User>
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Project>().Property(p => p.Organization).HasDefaultValue("Nhóm Nắng Ấm");
+
+        modelBuilder.Entity<ProjectMember>()
+            .HasOne(m => m.Project)
+            .WithMany(p => p.Members)
+            .HasForeignKey(m => m.ProjectId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ProjectMember>().HasIndex(m => new { m.ProjectId, m.Email }).IsUnique();
+        modelBuilder.Entity<AuditLog>().HasIndex(a => new { a.ProjectId, a.CreatedAt });
+        modelBuilder.Entity<AuditLog>().HasIndex(a => a.ExpenseId);
+        modelBuilder.Entity<LeadNotification>().HasIndex(n => new { n.ProjectId, n.ReadAt });
+        modelBuilder.Entity<Project>().Property(p => p.ApprovalThreshold).HasDefaultValue(5_000_000m);
 
         SeedData(modelBuilder);
     }

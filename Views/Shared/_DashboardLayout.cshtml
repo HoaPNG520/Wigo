@@ -1,4 +1,4 @@
-@*
+﻿@*
     Admin workspace layout — port of <AdminShell /> (components/product/admin-shell.tsx):
     purple sidebar, sticky top bar, optional project tabs, and the "Hỏi WIGO" chat sheet.
 
@@ -44,6 +44,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="mr-1 hidden items-center gap-2 border-r pr-3 text-[10px] font-medium text-muted-foreground md:flex"><span class="h-1.5 w-1.5 rounded-full bg-success"></span> Đã cập nhật @WigoUi.NowLocal().ToString("HH:mm")</span>
+                    @await Component.InvokeAsync("Notifications")
                     <button type="button" class="btn btn-outline" onclick="wigoChat.open()"><i data-lucide="message-square-text"></i> <span class="hidden sm:inline">Hỏi WIGO</span></button>
                     <span class="brand-gradient grid h-9 w-9 place-items-center rounded-xl text-xs font-bold text-white shadow-md" title="@userName">@initials</span>
                 </div>
@@ -79,7 +80,7 @@
         </div>
         <div class="flex min-h-0 flex-1 flex-col">
             <div id="chatHistory" class="flex-1 space-y-4 overflow-y-auto p-5">
-                <div class="max-w-[90%] rounded-xl border bg-[#fbfaf8] px-4 py-3 text-sm leading-6 text-foreground"><p>Tôi có thể tra cứu ngân sách, giao dịch, chứng từ và báo cáo.</p></div>
+                <div class="max-w-[90%] rounded-xl border bg-[#fbfaf8] px-4 py-3 text-sm leading-6 text-foreground"><p>Tôi tra cứu trực tiếp từ sổ Thu · Chi@(isProject ? " của dự án " + headerTitle : "") — mỗi câu trả lời kèm danh sách giao dịch và nút xem bằng chứng.</p></div>
             </div>
             <div class="border-t bg-card p-4">
                 <p class="mb-2 text-[10px] font-bold tracking-[0.07em] text-muted-foreground uppercase">Chọn nội dung cần hỏi</p>
@@ -87,8 +88,8 @@
                     @foreach (var (label, prompt, icon) in new[] {
                         ("Ngân sách", "Còn bao nhiêu ngân sách?", "wallet-cards"),
                         ("Thu · Chi", "Giao dịch nào chờ lâu nhất?", "receipt-text"),
-                        ("Chứng từ", "Có chứng từ nào nghi trùng?", "shield-check"),
-                        ("Báo cáo", "Báo cáo đã sẵn sàng chưa?", "chart-column") })
+                        ("Bất thường", "Có khoản nào bất thường?", "shield-alert"),
+                        ("Hạng mục", "Đã chi bao nhiêu cho từng hạng mục?", "chart-column") })
                     {
                         <button type="button" data-prompt="@prompt" onclick="wigoChat.ask(this.dataset.prompt)" class="flex items-center gap-2 rounded-xl border border-primary/10 bg-background px-3 py-2.5 text-left text-[11px] font-semibold text-brand-ink transition hover:border-primary/30 hover:bg-secondary/60 hover:text-primary">
                             <i data-lucide="@icon" class="size-4 text-primary"></i>@label
@@ -107,7 +108,8 @@
                 <form class="flex gap-2" onsubmit="event.preventDefault(); wigoChat.ask(document.getElementById('chatInput').value);">
                     <input type="file" id="chatImageUpload" accept="image/*" class="sr-only" onchange="wigoChat.previewImage(event)" />
                     <button type="button" class="btn btn-outline btn-icon" onclick="document.getElementById('chatImageUpload').click()" aria-label="Đính kèm ảnh chứng từ"><i data-lucide="paperclip"></i></button>
-                    <input id="chatInput" class="input" placeholder="Nhập câu hỏi..." aria-label="Câu hỏi cho WIGO" autocomplete="off" />
+                    <input id="chatInput" class="input" placeholder="Nhập hoặc nói câu hỏi..." aria-label="Câu hỏi cho WIGO" autocomplete="off" />
+                    <button type="button" id="chatMic" class="btn btn-outline btn-icon" aria-label="Hỏi bằng giọng nói" onclick="wigoChat.voice()"><i data-lucide="mic"></i></button>
                     <button type="submit" class="btn btn-primary btn-icon" aria-label="Gửi câu hỏi"><i data-lucide="send"></i></button>
                 </form>
             </div>
@@ -168,12 +170,19 @@
                 var response = await fetch('/api/Chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: message, imageBase64: image })
+                    body: JSON.stringify({ message: message, imageBase64: image, projectId: @(isProject ? projectId : "null") })
                 });
                 var data = await response.json().catch(function () { return {}; });
                 loading.remove();
                 if (!response.ok) { bubble('error', data.reply || data.error || 'Không thể trả lời lúc này.'); return; }
-                bubble('assistant', data.reply);
+                if (data.groups && data.groups.length && window.wigoLedger) {
+                    var holder = bubble('assistant', '');
+                    holder.innerHTML = '';
+                    wigoLedger.render(holder, { text: data.reply, groups: data.groups }, { admin: true });
+                    document.getElementById('chatHistory').scrollTop = document.getElementById('chatHistory').scrollHeight;
+                } else {
+                    bubble('assistant', data.reply);
+                }
             } catch (err) {
                 loading.remove();
                 bubble('error', 'Không kết nối được máy chủ WIGO. Hãy kiểm tra ứng dụng đang chạy.');
@@ -216,7 +225,17 @@
             close: function () { dialog().close(); },
             ask: ask,
             previewImage: previewImage,
-            clearImage: clearImage
+            clearImage: clearImage,
+            voice: function () {
+                if (!window.wigoVoice) return;
+                var mic = document.getElementById('chatMic'), input = document.getElementById('chatInput');
+                mic.classList.add('animate-pulse', 'text-destructive');
+                wigoVoice.listen({
+                    onInterim: function (t) { input.value = t; },
+                    onResult: function (t) { ask(t); },
+                    onEnd: function () { mic.classList.remove('animate-pulse', 'text-destructive'); }
+                });
+            }
         };
     })();
     // Backwards compatibility with views that still call toggleChat()

@@ -61,7 +61,7 @@
             <aside class="rounded-lg border bg-card p-5">
                 <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-md bg-success-soft text-success"><i data-lucide="shield-check"></i></span><h2 class="text-sm font-semibold text-brand-ink">Dữ liệu công khai</h2></div>
                 <div class="mt-5 space-y-4">
-                    @foreach (var text in new[] { "Thu · Chi đã ghi nhận", "Chứng từ đã che dữ liệu nhạy cảm", "Không hiển thị ghi chú nội bộ", "Có lịch sử thay đổi" })
+                    @foreach (var text in new[] { "Thu · Chi đã ghi nhận", "Bấm xem ảnh chứng từ từng khoản", "Không hiển thị ghi chú nội bộ", "Có lịch sử thay đổi" })
                     {
                         <div class="flex items-center gap-3"><span class="grid h-6 w-6 place-items-center rounded-md bg-success-soft text-success"><i data-lucide="check" class="size-[13px]"></i></span><p class="text-xs font-medium text-brand-ink">@text</p></div>
                     }
@@ -84,7 +84,7 @@
                                     <td><a asp-action="Expense" asp-route-id="@e.Id" class="block text-left"><strong class="text-sm text-brand-ink hover:text-primary">@e.Title</strong><span class="mt-1 block text-[11px] text-muted-foreground">@e.Code</span></a></td>
                                     <td class="text-xs">@e.Category</td>
                                     <td class="money text-right text-sm font-semibold @(e.IsIncome ? "text-success" : "text-brand-ink")">@(e.IsIncome ? "+" : "−")@WigoUi.Money(e.Amount)</td>
-                                    <td class="px-5 text-right"><a asp-action="Expense" asp-route-id="@e.Id" class="btn btn-ghost btn-sm"><i data-lucide="file-check-2"></i> Xem bằng chứng <i data-lucide="arrow-right"></i></a></td>
+                                    <td class="px-5 text-right">@if (e.NoEvidence){<a asp-action="Expense" asp-route-id="@e.Id" class="btn btn-ghost btn-sm text-warning"><i data-lucide="file-x-2"></i> Không có chứng từ</a>}else{<a asp-action="Expense" asp-route-id="@e.Id" class="btn btn-ghost btn-sm"><i data-lucide="file-check-2"></i> Xem bằng chứng <i data-lucide="arrow-right"></i></a>}</td>
                                 </tr>
                             }
                         </tbody>
@@ -117,4 +117,41 @@
             <a asp-controller="Home" asp-action="Index" class="btn btn-outline">Về trang chủ</a>
         </div>
     </div>
+
+    <!-- Chatbot tra cứu (giống "Hỏi WIGO" ở cổng nộp giao dịch). Answers come from the recorded ledger, never from AI. -->
+    <div class="fixed right-4 bottom-4 z-40 print:hidden sm:right-6 sm:bottom-6">
+        <section id="portalChat" class="mb-3 hidden w-[min(400px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-primary/12 bg-card shadow-[0_22px_65px_rgb(55_27_92/20%)]">
+            <div class="brand-gradient flex items-center justify-between p-4 text-white"><div class="flex items-center gap-2.5"><span class="grid h-8 w-8 place-items-center rounded-xl bg-white/12"><i data-lucide="bot" class="size-[17px]"></i></span><div><p class="text-sm font-semibold">Tra cứu sổ Thu · Chi</p><p class="text-[10px] text-white/65">Mỗi câu trả lời kèm khoản chi và bằng chứng</p></div></div><button type="button" onclick="wigoPortalChat(false)" aria-label="Đóng tra cứu" class="grid h-8 w-8 place-items-center rounded-lg hover:bg-white/10"><i data-lucide="x" class="size-4"></i></button></div>
+            <div id="portalChatLog" class="max-h-[min(460px,55vh)] space-y-3 overflow-y-auto p-4">
+                <p class="rounded-xl bg-brand-lavender/65 p-3 text-xs leading-5 text-brand-ink">Hỏi về hạng mục, nhà cung cấp, nguồn tài trợ hoặc tháng — ví dụ “Mua quà hết bao nhiêu?”. Chỉ tính các khoản đã được ghi nhận.</p>
+                <div class="grid gap-2">
+                    @foreach (var q in Wigo.Services.Rules.LedgerQuery.PublicSuggestions)
+                    {
+                        <button type="button" data-ask="@q" class="rounded-xl border border-primary/10 px-3 py-2.5 text-left text-[11px] font-semibold text-brand-ink transition hover:border-primary/30 hover:bg-secondary/60">@q</button>
+                    }
+                </div>
+            </div>
+            <form id="portalChatForm" class="flex gap-2 border-t p-3">
+                <input id="portalChatInput" class="input h-10" placeholder="Nhập hoặc nói câu hỏi..." aria-label="Câu hỏi tra cứu" autocomplete="off" maxlength="300" />
+                <button type="button" id="portalChatMic" class="btn btn-outline btn-icon h-10 w-10 shrink-0" aria-label="Hỏi bằng giọng nói"><i data-lucide="mic"></i></button>
+                <button type="submit" class="btn btn-primary btn-icon h-10 w-10 shrink-0" aria-label="Gửi"><i data-lucide="send"></i></button>
+            </form>
+        </section>
+        <button type="button" id="portalChatToggle" onclick="wigoPortalChat()" class="brand-gradient ml-auto flex h-12 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white shadow-[0_14px_36px_rgb(55_27_92/28%)] transition hover:-translate-y-0.5" aria-expanded="false"><i data-lucide="message-circle" class="size-[18px]"></i> Hỏi WIGO</button>
+    </div>
 </main>
+
+@section Scripts {
+    <script>
+        function wigoPortalChat(force) {
+            var box = document.getElementById('portalChat');
+            var open = force === undefined ? box.classList.contains('hidden') : force;
+            box.classList.toggle('hidden', !open);
+            document.getElementById('portalChatToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) setTimeout(function () { document.getElementById('portalChatInput').focus(); }, 50);
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            wigoLedger.mount({ panel: 'portalChat', log: 'portalChatLog', form: 'portalChatForm', input: 'portalChatInput', mic: 'portalChatMic', endpoint: @Json.Serialize(Url.Action("Ask", "Portal", new { projectId = p.Id })) });
+        });
+    </script>
+}

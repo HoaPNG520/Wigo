@@ -1,10 +1,11 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Wigo.Data;
 using Wigo.Helpers;
 using Wigo.Models;
 using Wigo.Models.Enums;
+using Wigo.Services.Rules;
 using Wigo.ViewModels;
 
 namespace Wigo.Services;
@@ -17,7 +18,7 @@ namespace Wigo.Services;
 /// </summary>
 public interface IWigoUiService
 {
-    Task<WigoOrganizationVm> GetOrganizationAsync();
+    Task<WigoOrganizationVm> GetOrganizationAsync(HashSet<int>? visible = null);
     Task<WigoProjectPageVm?> GetProjectPageAsync(int projectId);
     Task<WigoProject?> GetProjectAsync(int projectId);
     Task<WigoExpensePageVm?> GetExpenseAsync(int expenseId);
@@ -36,17 +37,80 @@ public interface IWigoUiService
     Task<WigoMemberBillsVm> GetMemberBillsAsync(string? userId, string? memberName, int? projectId, IReadOnlyCollection<string>? tokens = null);
     Task<bool> CanResubmitAsync(int expenseId, string? userId, bool isLead, IReadOnlyCollection<string> tokens);
     Task<WigoPublicOrganizationVm> GetPublicOrganizationAsync(string? year, string? source);
+
+    // ---- traceability, alerts, branding ----
+    Task<List<WigoNotification>> GetNotificationsAsync(HashSet<int>? projectIds, int take = 20);
+    Task MarkNotificationsReadAsync(HashSet<int>? projectIds, long? id = null);
+    Task<WigoBranding> GetBrandingAsync();
+    Task SaveBrandingAsync(WigoBranding input, IFormFile? logo, IFormFile? stamp);
+    Task<WigoSponsorReportVm?> GetSponsorReportAsync(int projectId, int sourceId, bool? watermark);
+    Task LogAsync(int? projectId, int? expenseId, string action, string? detail);
+    Task<List<WigoAuditEntry>> GetHistoryAsync(int projectId, int take = 50);
 }
 
 public class WigoUiService : IWigoUiService
 {
     private readonly WigoDbContext _ctx;
     private readonly IWebHostEnvironment _env;
+    private readonly IHttpContextAccessor _http;
 
-    public WigoUiService(WigoDbContext ctx, IWebHostEnvironment env)
+    public WigoUiService(WigoDbContext ctx, IWebHostEnvironment env, IHttpContextAccessor http)
     {
         _ctx = ctx;
         _env = env;
+        _http = http;
+    }
+
+    // ------------------------------------------------------------------ audit trail ("Lịch sử thao tác")
+
+    private record Actor(string Name, string? UserId, string Role, string? Ip);
+
+    private async Task<Actor> CurrentActorAsync(string? fallbackName = null, string anonymousRole = "member")
+    {
+        var http = _http.HttpContext;
+        var ip = http?.Connection.RemoteIpAddress?.ToString();
+        var user = http?.User;
+        var id = user?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (id == null) return new Actor(string.IsNullOrWhiteSpace(fallbackName) ? "Thành viên dự án" : fallbackName.Trim(), null, anonymousRole, ip);
+        var name = await _ctx.Users.AsNoTracking().Where(u => u.Id == id).Select(u => u.FullName ?? u.Email).FirstOrDefaultAsync();
+        var role = user!.IsInRole("FinanceLead") || user.IsInRole("Admin") ? "lead" : anonymousRole;
+        return new Actor(name ?? user.Identity?.Name ?? fallbackName ?? "Người dùng", id, role, ip);
+    }
+
+    private void AddLog(Actor actor, string action, int? projectId, int? expenseId, string? detail) =>
+        _ctx.AuditLogs.Add(new AuditLog
+        {
+            ProjectId = projectId, ExpenseId = expenseId, Action = action, ActorName = actor.Name, ActorUserId = actor.UserId,
+            ActorRole = actor.Role, Detail = detail?.Length > 1000 ? detail[..1000] : detail, IpAddress = actor.Ip, CreatedAt = DateTime.UtcNow,
+        });
+
+    public async Task LogAsync(int? projectId, int? expenseId, string action, string? detail)
+    {
+        AddLog(await CurrentActorAsync(), action, projectId, expenseId, detail);
+        await _ctx.SaveChangesAsync();
+    }
+
+    private static WigoAuditEntry MapLog(AuditLog a) => new()
+    {
+        Action = a.Action, ActorName = a.ActorName ?? "—", ActorRole = a.ActorRole, Detail = a.Detail, At = ToLocal(a.CreatedAt), ExpenseId = a.ExpenseId,
+    };
+
+    public async Task<List<WigoAuditEntry>> GetHistoryAsync(int projectId, int take = 50) =>
+        (await _ctx.AuditLogs.AsNoTracking().Where(a => a.ProjectId == projectId).OrderByDescending(a => a.CreatedAt).Take(take).ToListAsync())
+        .Select(MapLog).ToList();
+
+    /// <summary>
+    /// Nhật ký truy vết of one transaction. Rows created before the audit log existed get their
+    /// submit / review steps rebuilt from the expense itself.
+    /// </summary>
+    private async Task<List<WigoAuditEntry>> TrailAsync(Expense e, WigoExpense row)
+    {
+        var logs = (await _ctx.AuditLogs.AsNoTracking().Where(a => a.ExpenseId == e.Id).OrderBy(a => a.CreatedAt).ToListAsync()).Select(MapLog).ToList();
+        if (!logs.Any(l => l.Action == "submitted"))
+            logs.Insert(0, new WigoAuditEntry { Action = "submitted", ActorName = row.Submitter, ActorRole = "member", At = row.SubmittedAt, ExpenseId = e.Id, Detail = $"{(row.IsIncome ? "+" : "−")}{WigoUi.Money(row.Amount)} · {row.Category}" });
+        if (e.ReviewedAt.HasValue && !logs.Any(l => l.Action is "approved" or "rejected" or "needs_more"))
+            logs.Add(new WigoAuditEntry { Action = e.Status switch { ExpenseStatus.Recorded => "approved", ExpenseStatus.Rejected => "rejected", _ => "needs_more" }, ActorName = e.ReviewedByName ?? "Người phụ trách", ActorRole = "lead", At = ToLocal(e.ReviewedAt.Value), ExpenseId = e.Id, Detail = e.ReviewNote });
+        return logs.OrderBy(l => l.At).ToList();
     }
 
     // ------------------------------------------------------------------ helpers
@@ -111,8 +175,13 @@ public class WigoUiService : IWigoUiService
             Vendor = e.Vendor ?? "—",
             InvoiceNumber = e.InvoiceNumber ?? "—",
             Status = e.Status,
-            Evidence = EvidenceKinds(e),
+            Evidence = e.NoEvidence && urls.Count == 0 ? new List<string>() : EvidenceKinds(e),
             EvidenceUrls = urls,
+            NoEvidence = e.NoEvidence && urls.Count == 0,
+            NoEvidenceReason = e.NoEvidenceReason,
+            Recipient = !string.IsNullOrWhiteSpace(e.RecipientName) ? e.RecipientName! : e.Amount > 0 ? "Quỹ dự án" : (e.Vendor ?? "—"),
+            ReviewedBy = e.ReviewedByName,
+            ReviewedAt = e.ReviewedAt.HasValue ? ToLocal(e.ReviewedAt.Value) : null,
             Items = ParseItems(e.ItemsJson),
             Note = e.ReviewNote,
             Risk = string.IsNullOrWhiteSpace(e.Risk) ? "none" : e.Risk!,
@@ -165,6 +234,7 @@ public class WigoUiService : IWigoUiService
                 Spent = recordedCosts.Where(e => e.Category == c.Name).Sum(e => -e.Amount)
             }).ToList(),
             FundingSources = funding,
+            ApprovalThreshold = p.ApprovalThreshold,
         };
     }
 
@@ -177,9 +247,9 @@ public class WigoUiService : IWigoUiService
 
     // ------------------------------------------------------------------ queries
 
-    public async Task<WigoOrganizationVm> GetOrganizationAsync()
+    public async Task<WigoOrganizationVm> GetOrganizationAsync(HashSet<int>? visible = null)
     {
-        var projects = await ProjectsQuery().OrderBy(p => p.Id).ToListAsync();
+        var projects = await ProjectsQuery().Where(p => visible == null || visible.Contains(p.Id)).OrderBy(p => p.Id).ToListAsync();
         var mapped = projects.Select(MapProject).ToList();
         var unresolved = projects.SelectMany(p => p.Expenses)
             .Where(e => e.Status == ExpenseStatus.Pending || e.Status == ExpenseStatus.NeedsMore)
@@ -222,7 +292,14 @@ public class WigoUiService : IWigoUiService
                 row.Submitter = fullName!;
             return row;
         }).ToList();
-        return new WigoProjectPageVm { Project = MapProject(p), Expenses = expenses, UpdatedAt = NowLocal() };
+        var project = MapProject(p);
+        foreach (var (id, f) in AnomalyRules.EvaluateAll(project, expenses))
+            expenses.First(x => x.Id == id).Flags = f;
+        return new WigoProjectPageVm
+        {
+            Project = project, Expenses = expenses, UpdatedAt = NowLocal(),
+            History = await GetHistoryAsync(projectId, 30), Plan = WigoPlan.Current, Branding = await GetBrandingAsync(),
+        };
     }
 
     public async Task<WigoExpensePageVm?> GetExpenseAsync(int expenseId)
@@ -232,7 +309,11 @@ public class WigoUiService : IWigoUiService
         var project = await GetProjectAsync(e.ProjectId);
         if (project == null) return null;
         var row = MapExpense(e, project.Name);
+        if (e.SubmitterName == null && !string.IsNullOrWhiteSpace(e.CreatedByUser?.FullName)) row.Submitter = e.CreatedByUser!.FullName!;
         row.TrackingToken = await _ctx.TrackingTokens.Where(t => t.ExpenseId == e.Id).OrderByDescending(t => t.Id).Select(t => t.Token).FirstOrDefaultAsync();
+        var all = (await _ctx.Expenses.AsNoTracking().Where(x => x.ProjectId == e.ProjectId).ToListAsync()).Select(x => MapExpense(x, project.Name)).ToList();
+        row.Flags = AnomalyRules.Evaluate(project, row, all);
+        row.Trail = await TrailAsync(e, row);
         return new WigoExpensePageVm { Project = project, Expense = row };
     }
 
@@ -265,6 +346,8 @@ public class WigoUiService : IWigoUiService
         };
         _ctx.Projects.Add(project);
         await _ctx.SaveChangesAsync();
+        AddLog(await CurrentActorAsync(), "project_created", project.Id, null, $"{project.Name} · ngân sách {WigoUi.Money(project.Budget)}");
+        await _ctx.SaveChangesAsync();
         return project.Id;
     }
 
@@ -279,9 +362,14 @@ public class WigoUiService : IWigoUiService
     {
         var p = await _ctx.Projects.FindAsync(input.Id);
         if (p == null) return false;
+        var before = $"{p.Name} · {p.StartDate:dd/MM/yyyy}–{p.EndDate:dd/MM/yyyy} · ngưỡng {WigoUi.Money(p.ApprovalThreshold)}";
         if (!string.IsNullOrWhiteSpace(input.Name)) p.Name = input.Name.Trim();
         p.StartDate = ParseDate(input.StartDate) ?? p.StartDate;
         p.EndDate = ParseDate(input.EndDate) ?? p.EndDate;
+        var threshold = ParseMoney(input.ApprovalThreshold);
+        if (threshold > 0) p.ApprovalThreshold = threshold;
+        var after = $"{p.Name} · {p.StartDate:dd/MM/yyyy}–{p.EndDate:dd/MM/yyyy} · ngưỡng {WigoUi.Money(p.ApprovalThreshold)}";
+        if (before != after) AddLog(await CurrentActorAsync(), "project_updated", p.Id, null, $"{before} → {after}");
         return await _ctx.SaveChangesAsync() >= 0;
     }
 
@@ -300,6 +388,7 @@ public class WigoUiService : IWigoUiService
         var p = await _ctx.Projects.FindAsync(projectId);
         if (p == null) return false;
         p.PublicEnabled = enabled;
+        AddLog(await CurrentActorAsync(), enabled ? "public_on" : "public_off", p.Id, null, null);
         await _ctx.SaveChangesAsync();
         return true;
     }
@@ -309,6 +398,7 @@ public class WigoUiService : IWigoUiService
         var p = await _ctx.Projects.FindAsync(projectId);
         if (p == null) return false;
         p.SubmissionsOpen = open;
+        AddLog(await CurrentActorAsync(), open ? "submissions_on" : "submissions_off", p.Id, null, null);
         await _ctx.SaveChangesAsync();
         return true;
     }
@@ -326,6 +416,7 @@ public class WigoUiService : IWigoUiService
             Color = string.IsNullOrWhiteSpace(color) ? palette[order % palette.Length] : color!,
             SortOrder = order,
         });
+        AddLog(await CurrentActorAsync(), "category_added", projectId, null, $"{name.Trim()} · {WigoUi.Money(Math.Max(0, total))}");
         await _ctx.SaveChangesAsync();
         return true;
     }
@@ -334,6 +425,7 @@ public class WigoUiService : IWigoUiService
     {
         if (string.IsNullOrWhiteSpace(name) || !await _ctx.Projects.AnyAsync(p => p.Id == projectId)) return false;
         _ctx.FundingSources.Add(new FundingSource { ProjectId = projectId, Name = name.Trim(), Amount = Math.Max(0, amount) });
+        AddLog(await CurrentActorAsync(), "funding_added", projectId, null, $"{name.Trim()} · {WigoUi.Money(Math.Max(0, amount))}");
         await _ctx.SaveChangesAsync();
         return true;
     }
@@ -362,6 +454,11 @@ public class WigoUiService : IWigoUiService
             default:
                 return null;
         }
+        var actor = await CurrentActorAsync(anonymousRole: "lead");
+        e.ReviewedByName = actor.Name;
+        e.ReviewedByUserId = actor.UserId;
+        e.ReviewedAt = DateTime.UtcNow;
+        AddLog(actor, decision switch { "approve" => "approved", "more" => "needs_more", _ => "rejected" }, e.ProjectId, e.Id, e.ReviewNote);
         await _ctx.SaveChangesAsync();
         return MapExpense(e, e.Project?.Name ?? "");
     }
@@ -400,7 +497,13 @@ public class WigoUiService : IWigoUiService
 
         var transfer = input.TransferFiles ?? new();
         var invoice = input.InvoiceFiles ?? new();
-        if (transfer.Count + invoice.Count == 0) return (false, "Bạn cần tải ít nhất một chứng từ để tiếp tục.", 0);
+        var noEvidence = input.NoEvidence && transfer.Count + invoice.Count == 0;
+        if (noEvidence)
+        {
+            if (string.IsNullOrWhiteSpace(input.NoEvidenceReason)) return (false, "Vui lòng ghi lý do không có chứng từ.", 0);
+            if (!input.Commitment) return (false, "Vui lòng xác nhận cam kết thông tin là đúng sự thật.", 0);
+        }
+        else if (transfer.Count + invoice.Count == 0) return (false, "Bạn cần tải ít nhất một chứng từ để tiếp tục.", 0);
 
         var (urls, error) = await SaveFilesAsync(transfer.Concat(invoice));
         if (error != null) return (false, error, 0);
@@ -439,9 +542,18 @@ public class WigoUiService : IWigoUiService
             Status = ExpenseStatus.Pending,
             CreatedDate = DateTime.UtcNow,
             CreatedByUserId = userId,
+            NoEvidence = noEvidence,
+            NoEvidenceReason = noEvidence ? input.NoEvidenceReason!.Trim() : null,
+            RecipientName = string.IsNullOrWhiteSpace(input.RecipientName) ? null : input.RecipientName.Trim(),
         };
+        var actor = await CurrentActorAsync(input.SubmitterName);
+        expense.SubmitterIp = actor.Ip;
         _ctx.Expenses.Add(expense);
         await _ctx.SaveChangesAsync();
+        AddLog(actor, "submitted", project.Id, expense.Id,
+            $"{(isIncome ? "+" : "−")}{WigoUi.Money(amount)} · {expense.Category ?? "—"} · " + (noEvidence ? $"không có chứng từ ({expense.NoEvidenceReason})" : $"{urls.Count} chứng từ"));
+        await _ctx.SaveChangesAsync();
+        await CheckAndNotifyAsync(expense.Id, "submitted");
 
         _ctx.TrackingTokens.Add(new TrackingToken
         {
@@ -463,7 +575,10 @@ public class WigoUiService : IWigoUiService
         e.EvidenceUrls = string.Join('|', new[] { e.EvidenceUrls }.Where(s => !string.IsNullOrEmpty(s)).Concat(urls));
         if (string.IsNullOrEmpty(e.ReceiptUrl)) e.ReceiptUrl = urls[0];
         e.Status = ExpenseStatus.Pending;
+        if (e.NoEvidence) e.NoEvidence = false;
+        AddLog(await CurrentActorAsync(e.SubmitterName), "resubmitted", e.ProjectId, e.Id, $"{urls.Count} ảnh bổ sung");
         await _ctx.SaveChangesAsync();
+        await CheckAndNotifyAsync(e.Id, "resubmitted");
         return true;
     }
 
@@ -508,5 +623,122 @@ public class WigoUiService : IWigoUiService
         vm.Received = vm.Projects.Sum(vm.ReceivedFor);
         vm.Spent = vm.Projects.Sum(vm.SpentFor);
         return vm;
+    }
+
+    // ------------------------------------------------------------------ rule-based alerts → lead notifications
+
+    /// <summary>Runs <see cref="AnomalyRules"/> on a new or resubmitted transaction and notifies the project's leads.</summary>
+    private async Task CheckAndNotifyAsync(int expenseId, string kind)
+    {
+        var page = await GetExpenseAsync(expenseId);
+        if (page == null) return;
+        var e = page.Expense;
+        var entity = await _ctx.Expenses.FirstAsync(x => x.Id == expenseId);
+        entity.Risk = AnomalyRules.RiskCode(e.Flags);
+        var alerts = e.Flags.Where(f => f.IsAlert).ToList();
+        if (alerts.Count > 0)
+        {
+            _ctx.LeadNotifications.Add(new LeadNotification
+            {
+                ProjectId = e.ProjectId,
+                ExpenseId = e.Id,
+                Kind = "anomaly",
+                Title = $"{e.Code} · {alerts[0].Title}" + (alerts.Count > 1 ? $" (+{alerts.Count - 1})" : ""),
+                Message = string.Join("\n", alerts.Select(a => $"{a.Title}: {a.Reason}")),
+                UploaderName = e.Submitter,
+                UploadedAt = DateTime.UtcNow,
+                UploaderIp = entity.SubmitterIp,
+                Severity = alerts.Any(a => a.Severity == "high") ? "high" : "medium",
+                CreatedAt = DateTime.UtcNow,
+            });
+            _ctx.AuditLogs.Add(new AuditLog
+            {
+                ProjectId = e.ProjectId, ExpenseId = e.Id, Action = "flagged", ActorName = "Luật cảnh báo WIGO", ActorRole = "system",
+                Detail = string.Join(" · ", alerts.Select(a => a.Title)), CreatedAt = DateTime.UtcNow,
+            });
+        }
+        await _ctx.SaveChangesAsync();
+    }
+
+    public async Task<List<WigoNotification>> GetNotificationsAsync(HashSet<int>? projectIds, int take = 20)
+    {
+        var q = _ctx.LeadNotifications.AsNoTracking().AsQueryable();
+        if (projectIds != null) q = q.Where(n => projectIds.Contains(n.ProjectId));
+        var rows = await q.OrderByDescending(n => n.CreatedAt).Take(take).ToListAsync();
+        var names = await _ctx.Projects.AsNoTracking().ToDictionaryAsync(p => p.Id, p => p.Name);
+        return rows.Select(n => new WigoNotification
+        {
+            Id = n.Id, ProjectId = n.ProjectId, ProjectName = names.GetValueOrDefault(n.ProjectId, ""), ExpenseId = n.ExpenseId, Title = n.Title,
+            Reasons = (n.Message ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries).ToList(),
+            UploaderName = n.UploaderName, UploadedAt = ToLocal(n.UploadedAt), Severity = n.Severity, IsRead = n.ReadAt != null,
+        }).ToList();
+    }
+
+    public async Task MarkNotificationsReadAsync(HashSet<int>? projectIds, long? id = null)
+    {
+        var q = _ctx.LeadNotifications.Where(n => n.ReadAt == null);
+        if (projectIds != null) q = q.Where(n => projectIds.Contains(n.ProjectId));
+        if (id.HasValue) q = q.Where(n => n.Id == id.Value);
+        foreach (var n in await q.ToListAsync()) n.ReadAt = DateTime.UtcNow;
+        await _ctx.SaveChangesAsync();
+    }
+
+    // ------------------------------------------------------------------ branding + sponsor report
+
+    public async Task<WigoBranding> GetBrandingAsync()
+    {
+        var o = await _ctx.OrganizationProfiles.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync();
+        var orgName = o?.Name ?? await _ctx.Projects.AsNoTracking().Select(p => p.Organization).FirstOrDefaultAsync() ?? "Nhóm Nắng Ấm";
+        return new WigoBranding
+        {
+            Name = orgName, LogoUrl = o?.LogoUrl, StampUrl = o?.StampUrl, SignerName = o?.SignerName, SignerTitle = o?.SignerTitle,
+            ReportWatermark = WigoPlan.Watermark(o?.ReportWatermark ?? false),
+        };
+    }
+
+    public async Task SaveBrandingAsync(WigoBranding input, IFormFile? logo, IFormFile? stamp)
+    {
+        var o = await _ctx.OrganizationProfiles.OrderBy(x => x.Id).FirstOrDefaultAsync();
+        if (o == null) { o = new OrganizationProfile(); _ctx.OrganizationProfiles.Add(o); }
+        if (!string.IsNullOrWhiteSpace(input.Name)) o.Name = input.Name.Trim();
+        o.SignerName = input.SignerName?.Trim();
+        o.SignerTitle = input.SignerTitle?.Trim();
+        o.ReportWatermark = input.ReportWatermark;
+        o.LogoUrl = await SaveBrandFileAsync(logo, "logo") ?? o.LogoUrl;
+        o.StampUrl = await SaveBrandFileAsync(stamp, "stamp") ?? o.StampUrl;
+        o.UpdatedAt = DateTime.UtcNow;
+        AddLog(await CurrentActorAsync(), "project_updated", null, null, "Cập nhật logo, con dấu và người ký trên báo cáo nhà tài trợ");
+        await _ctx.SaveChangesAsync();
+    }
+
+    private async Task<string?> SaveBrandFileAsync(IFormFile? file, string prefix)
+    {
+        if (file == null || file.Length == 0 || file.Length > 5_000_000) return null;
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (ext is not (".png" or ".jpg" or ".jpeg" or ".webp" or ".svg")) return null;
+        var folder = Path.Combine(_env.WebRootPath, "uploads", "brand");
+        Directory.CreateDirectory(folder);
+        var name = $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}{ext}";
+        await using var write = new FileStream(Path.Combine(folder, name), FileMode.Create);
+        await file.CopyToAsync(write);
+        return $"/uploads/brand/{name}";
+    }
+
+    public async Task<WigoSponsorReportVm?> GetSponsorReportAsync(int projectId, int sourceId, bool? watermark)
+    {
+        var page = await GetProjectPageAsync(projectId);
+        var source = page?.Project.FundingSources.FirstOrDefault(f => f.Id == sourceId);
+        if (page == null || source == null) return null;
+        var branding = page.Branding;
+        return new WigoSponsorReportVm
+        {
+            Project = page.Project,
+            Source = source,
+            Expenses = page.Expenses.Where(e => e.Status == ExpenseStatus.Recorded && !e.IsIncome && e.FundingSource == source.Name).OrderBy(e => e.TransactionDate).ToList(),
+            Branding = branding,
+            Watermark = WigoPlan.Watermark(watermark ?? branding.ReportWatermark),
+            Plan = WigoPlan.Current,
+            GeneratedAt = NowLocal(),
+        };
     }
 }

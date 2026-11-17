@@ -90,4 +90,28 @@ public class Expense
     /// <summary>none | duplicate | budget | category | missing</summary>
     [StringLength(20)]
     public string? Risk { get; set; }
+
+    // ---- Traceability ("Nhật ký truy vết") ----
+
+    /// <summary>Submitted through "Không có minh chứng" (manual / voice entry).</summary>
+    public bool NoEvidence { get; set; }
+
+    [StringLength(500)]
+    public string? NoEvidenceReason { get; set; }
+
+    /// <summary>Ai nhận tiền: the payee of a khoản chi, or the person who received a khoản thu.</summary>
+    [StringLength(150)]
+    public string? RecipientName { get; set; }
+
+    [StringLength(150)]
+    public string? ReviewedByName { get; set; }
+
+    [StringLength(450)]
+    public string? ReviewedByUserId { get; set; }
+
+    /// <summary>UTC.</summary>
+    public DateTime? ReviewedAt { get; set; }
+
+    [StringLength(45)]
+    public string? SubmitterIp { get; set; }
 }

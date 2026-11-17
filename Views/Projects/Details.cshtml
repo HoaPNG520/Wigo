@@ -119,6 +119,39 @@ else
         </div>
     </section>
 
+    <section class="mt-10" id="history">
+        <div class="flex items-end justify-between gap-4">
+            <div><h2 class="text-[18px] font-semibold tracking-[-0.03em] text-brand-ink">Lịch sử thao tác</h2><p class="mt-1 text-xs leading-5 text-muted-foreground">Ai làm gì, lúc nào — có sẵn ở mọi gói (Free, Pro, Business).</p></div>
+            <span class="badge badge-outline rounded-md border-[#bbdfd1] bg-success-soft text-success"><i data-lucide="history"></i> @Model.History.Count thao tác gần nhất</span>
+        </div>
+        <div class="mt-4 overflow-hidden rounded-lg border bg-card">
+            @if (!Model.History.Any())
+            {
+                <p class="px-5 py-8 text-center text-xs text-muted-foreground">Chưa có thao tác nào được ghi lại. Các thao tác từ bây giờ sẽ xuất hiện tại đây.</p>
+            }
+            @for (var i = 0; i < Model.History.Count; i++)
+            {
+                var h = Model.History[i];
+                var tone = h.Tone switch { "success" => "bg-success-soft text-success", "warning" => "bg-warning-soft text-warning", "danger" => "bg-danger-soft text-destructive", _ => "bg-secondary text-primary" };
+                <div class="flex items-start gap-3 px-5 py-3 @(i != Model.History.Count - 1 ? "border-b" : "") @(i >= 8 ? "hidden" : "")" data-history-row>
+                    <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg @tone"><i data-lucide="@h.Icon" class="size-3.5"></i></span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs text-brand-ink"><strong>@h.ActorName</strong> · @h.Label@if (h.ExpenseId != null){<a asp-controller="Expenses" asp-action="Details" asp-route-id="@h.ExpenseId" class="ml-1 font-semibold text-primary hover:underline">@WigoUi.Code(h.ExpenseId.Value)</a>}</p>
+                        @if (!string.IsNullOrWhiteSpace(h.Detail))
+                        {
+                            <p class="mt-0.5 truncate text-[11px] text-muted-foreground" title="@h.Detail">@h.Detail</p>
+                        }
+                    </div>
+                    <span class="shrink-0 text-[10px] text-muted-foreground">@h.AtText</span>
+                </div>
+            }
+        </div>
+        @if (Model.History.Count > 8)
+        {
+            <button type="button" class="btn btn-ghost btn-sm mt-2" onclick="document.querySelectorAll('[data-history-row]').forEach(function (r) { r.classList.remove('hidden'); }); this.remove();"><i data-lucide="chevron-down"></i> Xem thêm @(Model.History.Count - 8) thao tác</button>
+        }
+    </section>
+
     <dialog id="editDialog" class="ui-dialog" aria-labelledby="editTitle" onclick="if (event.target === this) this.close()">
         <form asp-action="Edit" asp-route-id="@p.Id" method="post" class="grid gap-4">
             <div class="flex flex-col gap-2"><h2 id="editTitle" class="ui-dialog-title">Sửa thông tin dự án</h2><p class="ui-dialog-desc">Cập nhật tên và thời gian thực hiện.</p></div>
@@ -128,6 +161,7 @@ else
                     <div class="space-y-2"><label class="label">Ngày bắt đầu</label><input name="StartDate" class="input" value="@p.StartText" /></div>
                     <div class="space-y-2"><label class="label">Ngày kết thúc</label><input name="EndDate" class="input" value="@(p.EndDate?.ToString("dd/MM/yyyy"))" /></div>
                 </div>
+                <div class="space-y-2"><label class="label">Ngưỡng duyệt (₫)</label><input name="ApprovalThreshold" class="input" inputmode="numeric" value="@((long)p.ApprovalThreshold)" /><p class="text-[11px] leading-5 text-muted-foreground">Khoản từ ngưỡng này cần người có quyền duyệt xác nhận. Nhiều khoản sát ngưỡng của cùng một người sẽ bị cảnh báo.</p></div>
             </div>
             <div class="ui-dialog-footer"><button type="button" class="btn btn-outline" onclick="this.closest('dialog').close()">Hủy</button><button type="submit" class="btn btn-primary">Lưu thay đổi</button></div>
         </form>

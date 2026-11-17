@@ -18,6 +18,7 @@
                 <div class="space-y-2"><label class="label">Ngày bắt đầu</label><input name="StartDate" class="input" value="@Model.StartDate" /></div>
                 <div class="space-y-2"><label class="label">Ngày kết thúc</label><input name="EndDate" class="input" value="@Model.EndDate" /></div>
             </div>
+            <div class="space-y-2"><label class="label">Ngưỡng duyệt (₫)</label><input name="ApprovalThreshold" class="input" inputmode="numeric" value="@Model.ApprovalThreshold" /></div>
         </div>
         <div class="ui-dialog-footer"><a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline">Hủy</a><button type="submit" class="btn btn-primary">Lưu thay đổi</button></div>
     </form>

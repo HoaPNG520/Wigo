@@ -13,16 +13,20 @@ namespace Wigo.ViewComponents
     public class SidebarViewComponent : ViewComponent
     {
         private readonly WigoDbContext _context;
+        private readonly Wigo.Services.IProjectAccessService _access;
 
-        public SidebarViewComponent(WigoDbContext context)
+        public SidebarViewComponent(WigoDbContext context, Wigo.Services.IProjectAccessService access)
         {
             _context = context;
+            _access = access;
         }
 
         public async Task<IViewComponentResult> InvokeAsync(string? activeProjectId = null)
         {
+            var visible = await _access.VisibleProjectIdsAsync(HttpContext.User);
             var recentProjects = await _context.Projects
                 .Where(p => p.Status != ProjectStatus.Closed && !p.IsArchived)
+                .Where(p => visible == null || visible.Contains(p.Id))
                 .OrderBy(p => p.Id)
                 .Take(3)
                 .Select(p => new SidebarProjectItem
@@ -35,15 +39,17 @@ namespace Wigo.ViewComponents
                 .ToListAsync();
 
             int? workingProjectId = int.TryParse(activeProjectId, out var ap) ? ap : HttpContext.Request.ActiveProjectId();
-            workingProjectId ??= await _context.Projects.Where(p => !p.IsArchived && p.Status == ProjectStatus.Active).OrderBy(p => p.Id).Select(p => (int?)p.Id).FirstOrDefaultAsync();
+            if (workingProjectId.HasValue && visible != null && !visible.Contains(workingProjectId.Value)) workingProjectId = null;
+            workingProjectId ??= await _context.Projects.Where(p => !p.IsArchived && p.Status == ProjectStatus.Active).Where(p => visible == null || visible.Contains(p.Id)).OrderBy(p => p.Id).Select(p => (int?)p.Id).FirstOrDefaultAsync();
 
             var model = new SidebarViewModel
             {
                 ActiveProjectId = activeProjectId,
                 WorkingProjectId = workingProjectId,
                 RecentProjects = recentProjects,
-                ProjectCount = await _context.Projects.CountAsync(),
-                PendingTotal = await _context.Expenses.CountAsync(e => e.Status == ExpenseStatus.Pending || e.Status == ExpenseStatus.NeedsMore),
+                ProjectCount = await _context.Projects.CountAsync(p => visible == null || visible.Contains(p.Id)),
+                PendingTotal = await _context.Expenses.CountAsync(e => (e.Status == ExpenseStatus.Pending || e.Status == ExpenseStatus.NeedsMore) && (visible == null || visible.Contains(e.ProjectId))),
+                Plan = Wigo.Helpers.WigoPlan.Label,
                 Controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty,
                 Action = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty
             };
@@ -60,6 +66,8 @@ namespace Wigo.ViewComponents
         public List<SidebarProjectItem> RecentProjects { get; set; } = new();
         public int ProjectCount { get; set; }
         public int PendingTotal { get; set; }
+        /// <summary>"Gói Free" | "Gói Pro" | "Gói Business"</summary>
+        public string Plan { get; set; } = "Gói Free";
         public string Controller { get; set; } = string.Empty;
         public string Action { get; set; } = string.Empty;
     }

@@ -1,4 +1,4 @@
-@model (string Kind, string? Url, bool Muted)
+﻿@model (string Kind, string? Url, bool Muted)
 @*
     Port of <EvidenceCard /> (components/product/shared.tsx). Kind: transfer | invoice | ecommerce | invoice_pdf.
     When Url is set (admin view), the card links to the stored original.
@@ -13,7 +13,7 @@
     {
         var env = Context.RequestServices.GetService(typeof(Microsoft.AspNetCore.Hosting.IWebHostEnvironment)) as Microsoft.AspNetCore.Hosting.IWebHostEnvironment;
         var path = env == null ? null : System.IO.Path.Combine(env.WebRootPath, Model.Url.TrimStart('/').Replace('/', System.IO.Path.DirectorySeparatorChar));
-        if (path != null && System.IO.File.Exists(path)) size = (new System.IO.FileInfo(path).Length / 1048576.0).ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) + " MB";
+        if (path != null && System.IO.File.Exists(path)) { var bytes = new System.IO.FileInfo(path).Length; size = bytes >= 1048576 ? (bytes / 1048576.0).ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) + " MB" : Math.Max(1, bytes / 1024) + " KB"; }
     }
 }
 <div class="lift-card relative min-h-52 overflow-hidden rounded-2xl border border-primary/10 bg-card p-4 shadow-[0_14px_36px_rgb(55_27_92/6%)] @(Model.Muted ? "opacity-70" : "")">

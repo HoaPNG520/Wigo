@@ -51,6 +51,13 @@ builder.Services.AddScoped<IPublicPortalService, PublicPortalService>();
 builder.Services.AddScoped<IReportExportService, ReportExportService>();
 builder.Services.AddScoped<IRouterAiService, RouterAiService>();
 builder.Services.AddScoped<IWigoUiService, WigoUiService>();
+builder.Services.AddScoped<IProjectAccessService, ProjectAccessService>();
+builder.Services.AddHttpContextAccessor();
+Wigo.Helpers.WigoPlan.Configure(builder.Configuration["Wigo:Plan"]);
+// EPPlus 8 refuses to create workbooks until a license is chosen. Set "EPPlus:ExcelPackage:License" in
+// appsettings for a commercial key; otherwise the non-commercial license is used (student / non-profit project).
+if (string.IsNullOrWhiteSpace(builder.Configuration["EPPlus:ExcelPackage:License"]))
+    ExcelPackage.License.SetNonCommercialOrganization(builder.Configuration["Wigo:Organization"] ?? "WIGO");
 
 var app = builder.Build();
 

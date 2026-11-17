@@ -51,6 +51,7 @@ public class WigoProject
     public List<WigoImpact> Impact { get; set; } = new();
     public List<WigoCategory> Categories { get; set; } = new();
     public List<WigoFundingSource> FundingSources { get; set; } = new();
+    public decimal ApprovalThreshold { get; set; } = 5_000_000;
 
     public bool IsArchived => Status == "archived";
     public string StartText => StartDate?.ToString("dd/MM/yyyy") ?? CreatedDate.ToString("dd/MM/yyyy");
@@ -93,12 +94,124 @@ public class WigoExpense
     public string Risk { get; set; } = "none";
     public string? TrackingToken { get; set; }
 
+    // ---- traceability ----
+    public bool NoEvidence { get; set; }
+    public string? NoEvidenceReason { get; set; }
+    /// <summary>Ai nhận tiền.</summary>
+    public string Recipient { get; set; } = "—";
+    public string? ReviewedBy { get; set; }
+    public DateTime? ReviewedAt { get; set; }
+    /// <summary>Rule-based warnings (Services/Rules/AnomalyRules), each with its reason.</summary>
+    public List<Wigo.Services.Rules.AnomalyFlag> Flags { get; set; } = new();
+    /// <summary>"Nhật ký truy vết": submit → review → resubmit…</summary>
+    public List<WigoAuditEntry> Trail { get; set; } = new();
+
     public string Date => TransactionDate.ToString("dd/MM/yyyy");
     public string ShortDate => TransactionDate.ToString("dd/MM");
     public string Time => TransactionDate.ToString("HH:mm");
     public string SubmittedText => SubmittedAt.ToString("dd/MM/yyyy · HH:mm");
     public bool IsUnresolved => Status == ExpenseStatus.Pending || Status == ExpenseStatus.NeedsMore;
     public string TypeLabel => IsIncome ? "khoản thu" : "khoản chi";
+}
+
+public class WigoAuditEntry
+{
+    public string Action { get; set; } = string.Empty;
+    public string ActorName { get; set; } = string.Empty;
+    public string? ActorRole { get; set; }
+    public string? Detail { get; set; }
+    public DateTime At { get; set; }
+    public int? ExpenseId { get; set; }
+    public string AtText => At.ToString("dd/MM/yyyy · HH:mm");
+
+    public string Label => Action switch
+    {
+        "submitted" => "Nộp giao dịch",
+        "resubmitted" => "Bổ sung chứng từ",
+        "approved" => "Duyệt & ghi nhận",
+        "needs_more" => "Yêu cầu bổ sung",
+        "rejected" => "Từ chối",
+        "flagged" => "Cảnh báo bất thường",
+        "project_created" => "Tạo dự án",
+        "project_updated" => "Sửa thông tin dự án",
+        "project_archived" => "Đóng sổ & lưu trữ",
+        "project_reopened" => "Mở lại dự án",
+        "public_on" => "Bật Cổng minh bạch",
+        "public_off" => "Tắt Cổng minh bạch",
+        "submissions_on" => "Mở nhận chứng từ",
+        "submissions_off" => "Dừng nhận chứng từ",
+        "category_added" => "Thêm hạng mục ngân sách",
+        "funding_added" => "Thêm nguồn tài trợ",
+        "access_granted" => "Cấp quyền truy cập",
+        "access_changed" => "Đổi quyền truy cập",
+        "access_removed" => "Thu hồi quyền truy cập",
+        "report_exported" => "Xuất báo cáo",
+        _ => Action,
+    };
+
+    public string Icon => Action switch
+    {
+        "submitted" => "file-up",
+        "resubmitted" => "image-plus",
+        "approved" => "circle-check",
+        "needs_more" => "upload",
+        "rejected" => "x",
+        "flagged" => "shield-alert",
+        "report_exported" => "download",
+        "access_granted" or "access_changed" or "access_removed" => "user-cog",
+        _ => "history",
+    };
+
+    public string Tone => Action switch
+    {
+        "approved" => "success",
+        "needs_more" or "flagged" => "warning",
+        "rejected" => "danger",
+        _ => "neutral",
+    };
+}
+
+public class WigoMember
+{
+    public int Id { get; set; }
+    public string Email { get; set; } = string.Empty;
+    public string? DisplayName { get; set; }
+    /// <summary>owner | approver | viewer</summary>
+    public string Role { get; set; } = "viewer";
+    public string RoleLabel => WigoRoles.Label(Role);
+}
+
+public static class WigoRoles
+{
+    public const string Owner = "owner";
+    public const string Approver = "approver";
+    public const string Viewer = "viewer";
+
+    public static string Label(string? role) => role switch
+    {
+        Owner => "Trưởng dự án",
+        Approver => "Người duyệt",
+        Viewer => "Người xem",
+        "admin" => "Quản trị",
+        _ => "—",
+    };
+
+    public static bool CanApprove(string? role) => role is Owner or Approver or "admin";
+    public static bool CanManage(string? role) => role is Owner or "admin";
+}
+
+public class WigoNotification
+{
+    public long Id { get; set; }
+    public int ProjectId { get; set; }
+    public string ProjectName { get; set; } = string.Empty;
+    public int? ExpenseId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public List<string> Reasons { get; set; } = new();
+    public string? UploaderName { get; set; }
+    public DateTime UploadedAt { get; set; }
+    public string Severity { get; set; } = "medium";
+    public bool IsRead { get; set; }
 }
 
 public class WigoOrganizationVm
@@ -122,12 +235,45 @@ public class WigoProjectPageVm
     public WigoProject Project { get; set; } = new();
     public List<WigoExpense> Expenses { get; set; } = new();
     public DateTime UpdatedAt { get; set; }
+    /// <summary>"Lịch sử thao tác" — latest entries for the project.</summary>
+    public List<WigoAuditEntry> History { get; set; } = new();
+    /// <summary>Current user's role on this project (owner | approver | viewer | admin).</summary>
+    public string Role { get; set; } = WigoRoles.Owner;
+    public List<WigoMember> Members { get; set; } = new();
+    /// <summary>Free | Pro | Business</summary>
+    public string Plan { get; set; } = "Free";
+    public WigoBranding Branding { get; set; } = new();
+}
+
+public class WigoBranding
+{
+    public string Name { get; set; } = "Nhóm Nắng Ấm";
+    public string? LogoUrl { get; set; }
+    public string? StampUrl { get; set; }
+    public string? SignerName { get; set; }
+    public string? SignerTitle { get; set; }
+    public bool ReportWatermark { get; set; }
+}
+
+/// <summary>Báo cáo riêng cho một nhà tài trợ (logo + con dấu + chữ ký).</summary>
+public class WigoSponsorReportVm
+{
+    public WigoProject Project { get; set; } = new();
+    public WigoFundingSource Source { get; set; } = new();
+    /// <summary>Recorded khoản chi paid from this source.</summary>
+    public List<WigoExpense> Expenses { get; set; } = new();
+    public WigoBranding Branding { get; set; } = new();
+    public bool Watermark { get; set; }
+    public string Plan { get; set; } = "Free";
+    public DateTime GeneratedAt { get; set; }
+    public bool CanEdit { get; set; }
 }
 
 public class WigoExpensePageVm
 {
     public WigoProject Project { get; set; } = new();
     public WigoExpense Expense { get; set; } = new();
+    public string Role { get; set; } = WigoRoles.Owner;
 }
 
 public class WigoMemberBillsVm
@@ -163,6 +309,8 @@ public class WigoCreateProjectInput
 
 public class WigoEditProjectInput
 {
+    /// <summary>Digits only are read ("5.000.000" → 5000000).</summary>
+    public string? ApprovalThreshold { get; set; }
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? StartDate { get; set; }
@@ -187,4 +335,10 @@ public class WigoSubmitInput
     public string? ItemsJson { get; set; }
     public List<IFormFile>? TransferFiles { get; set; }
     public List<IFormFile>? InvoiceFiles { get; set; }
+    /// <summary>Ai nhận tiền.</summary>
+    public string? RecipientName { get; set; }
+    /// <summary>"Không có minh chứng" — manual / voice entry without files.</summary>
+    public bool NoEvidence { get; set; }
+    public string? NoEvidenceReason { get; set; }
+    public bool Commitment { get; set; }
 }

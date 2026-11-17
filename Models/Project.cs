@@ -63,4 +63,10 @@ public class Project
 
     public virtual ICollection<FundingSource> FundingSources { get; set; } = new List<FundingSource>();
     public DateTime? ArchivedAt { get; set; }
+
+    /// <summary>Khoản từ ngưỡng này trở lên cần người có quyền duyệt xác nhận; dùng cho luật "nhiều khoản sát ngưỡng duyệt".</summary>
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal ApprovalThreshold { get; set; } = 5_000_000;
+
+    public virtual ICollection<ProjectMember> Members { get; set; } = new List<ProjectMember>();
 }
