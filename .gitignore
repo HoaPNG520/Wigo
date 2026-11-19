@@ -1,3 +1,5 @@
+.opencode/
+.specify/
 bin/
 obj/
 appsettings.Development.json
