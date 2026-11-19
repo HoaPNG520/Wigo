@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Wigo.Helpers;
 using Wigo.Models;
+using Wigo.Services;
 using Wigo.ViewModels;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
@@ -120,11 +121,28 @@ public class AccountController : Controller
         return View(model);
     }
 
+    // ---------------------------------------------------------------- member sign-in: phone number → name (first time) → submit page
+    // No SMS / OTP for now (see Services/MemberOtpService.cs to add it back later).
+
+    private string SafeReturn(string? returnUrl) =>
+        !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : Url.Action("Create", "Expenses")!;
+
+    /// <summary>"0768 738 714", "+84 768-738-714", "768738714" → "0768738714"; null if not a Vietnamese mobile number.</summary>
+    private static string? NormalizePhone(string? input)
+    {
+        var digits = System.Text.RegularExpressions.Regex.Replace(input ?? string.Empty, @"\D", "");
+        if (digits.StartsWith("84") && digits.Length == 11) digits = "0" + digits[2..];
+        else if (digits.Length == 9) digits = "0" + digits;
+        return System.Text.RegularExpressions.Regex.IsMatch(digits, @"^0(3|5|7|8|9)\d{8}$") ? digits : null;
+    }
+
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult MemberLogin()
+    public IActionResult MemberLogin(string? returnUrl = null)
     {
-        return View(new MemberLoginViewModel());
+        // Only a member who already signed in by phone skips this page; a manager session still sees the phone login.
+        if (User.Identity?.IsAuthenticated == true && User.IsInRole("Member")) return LocalRedirect(SafeReturn(returnUrl));
+        return View(new MemberLoginViewModel { ReturnUrl = returnUrl });
     }
 
     [AllowAnonymous]
@@ -134,87 +152,68 @@ public class AccountController : Controller
     {
         if (!ModelState.IsValid) return View(model);
 
-        // Chuẩn hóa số điện thoại (xóa khoảng trắng và dấu gạch)
-        var cleanPhone = model.PhoneNumber?.Replace(" ", "").Replace("-", "").Trim();
-
-        var existingUser = await _userManager.Users.FirstOrDefaultAsync(u => u.PhoneNumber == cleanPhone || u.PhoneNumber == model.PhoneNumber);
-
-        if (existingUser != null)
+        var phone = NormalizePhone(model.PhoneNumber);
+        if (phone == null)
         {
-            if (!string.IsNullOrEmpty(model.FullName) && string.IsNullOrEmpty(existingUser.FullName))
-            {
-                existingUser.FullName = model.FullName;
-                await _userManager.UpdateAsync(existingUser);
-            }
-            if (!await _userManager.IsInRoleAsync(existingUser, "Member"))
-                await _userManager.AddToRoleAsync(existingUser, "Member");
-            // Đăng nhập hợp lệ thông qua SignInManager của ASP.NET Core Identity
-            await _signInManager.SignInAsync(existingUser, isPersistent: false);
-            return RedirectToAction("Create", "Expenses");
+            ModelState.AddModelError(nameof(model.PhoneNumber), "Số điện thoại di động không hợp lệ (ví dụ 0768 738 714).");
+            model.IsNewUser = false;
+            return View(model);
         }
-        else
+        model.PhoneNumber = phone;
+
+        var user = await FindByPhoneAsync(phone);
+        if (user != null)
         {
-            if (string.IsNullOrWhiteSpace(model.FullName))
+            if (string.IsNullOrWhiteSpace(user.FullName) && !string.IsNullOrWhiteSpace(model.FullName))
             {
-                model.IsNewUser = true;
-                ModelState.AddModelError("FullName", "Vui lòng cho WIGO biết tên của bạn để tiếp tục.");
-                return View(model);
+                user.FullName = model.FullName.Trim();
+                await _userManager.UpdateAsync(user);
             }
-            else
-            {
-                var newUser = new User
-                {
-                    UserName = cleanPhone,
-                    PhoneNumber = cleanPhone,
-                    FullName = model.FullName,
-                    EmailConfirmed = true
-                };
-
-                var result = await _userManager.CreateAsync(newUser, Guid.NewGuid().ToString() + "Aa1@");
-
-                if (result.Succeeded)
-                {
-                    await _userManager.AddToRoleAsync(newUser, "Member");
-                    await _signInManager.SignInAsync(newUser, isPersistent: false);
-                    return RedirectToAction("Create", "Expenses");
-                }
-                await _userManager.AddToRoleAsync(newUser, "Member");
-
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError(string.Empty, error.Description);
-                }
-                return View(model);
-            }
+            return await SignInMemberAsync(user, model.ReturnUrl);
         }
-    }
-    private async Task SignInMemberAsync(string phone, string name)
-    {
-        var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.Name, name),
-            new Claim(ClaimTypes.MobilePhone, phone),
-            new Claim(ClaimTypes.Role, "ProjectMember")
-        };
 
-        var claimsIdentity = new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme);
-        await HttpContext.SignInAsync(IdentityConstants.ApplicationScheme, new ClaimsPrincipal(claimsIdentity));
+        // First time with this number: show the name field, then create the account.
+        if (!model.IsNewUser)
+        {
+            ModelState.Clear();
+            model.IsNewUser = true;
+            return View(model);
+        }
+        var name = (model.FullName ?? string.Empty).Trim();
+        if (name.Length < 2)
+        {
+            ModelState.AddModelError(nameof(model.FullName), "Vui lòng cho WIGO biết tên của bạn để tiếp tục.");
+            return View(model);
+        }
+
+        user = new User { UserName = phone, PhoneNumber = phone, FullName = name, EmailConfirmed = true };
+        var created = await _userManager.CreateAsync(user);
+        if (!created.Succeeded)
+        {
+            foreach (var error in created.Errors) ModelState.AddModelError(string.Empty, error.Description);
+            return View(model);
+        }
+        return await SignInMemberAsync(user, model.ReturnUrl);
     }
 
-
-
-    /// <summary>AdminLogin "forgot" mode.</summary>
-    [HttpGet]
-    [AllowAnonymous]
-    public IActionResult ForgotPassword() => View();
-
-    [HttpPost]
-    [AllowAnonymous]
-    [ValidateAntiForgeryToken]
-    public IActionResult ForgotPassword(string? email)
+    private async Task<User?> FindByPhoneAsync(string phone)
     {
-        // Email delivery is not configured yet; the screen behaves like the React app.
-        this.Toast("Đã gửi hướng dẫn khôi phục", "Hãy kiểm tra hộp thư và thư mục spam của bạn.");
-        return RedirectToAction(nameof(Login));
+        var exact = await _userManager.Users.FirstOrDefaultAsync(u => u.PhoneNumber == phone || u.UserName == phone);
+        if (exact != null) return exact;
+        // accounts created earlier may store "0768 738 714" or "+84…"
+        var candidates = await _userManager.Users.Where(u => u.PhoneNumber != null).Select(u => new { u.Id, u.PhoneNumber }).ToListAsync();
+        var match = candidates.FirstOrDefault(c => NormalizePhone(c.PhoneNumber) == phone);
+        return match == null ? null : await _userManager.FindByIdAsync(match.Id);
+    }
+
+    private async Task<IActionResult> SignInMemberAsync(User user, string? returnUrl)
+    {
+        // Every phone sign-in carries the Member role (a manager who logs in with a phone number keeps their own roles too).
+        if (!await _userManager.IsInRoleAsync(user, "Member"))
+            await _userManager.AddToRoleAsync(user, "Member");
+        await _signInManager.SignOutAsync();          // replaces any manager session in this browser
+        await _signInManager.SignInAsync(user, isPersistent: true);
+        this.Toast("Đăng nhập thành công", $"Xin chào {user.FullName ?? user.PhoneNumber}!");
+        return LocalRedirect(SafeReturn(returnUrl));
     }
 }

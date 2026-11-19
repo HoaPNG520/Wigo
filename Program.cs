@@ -38,6 +38,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     {
         var path = context.Request.Path.Value ?? string.Empty;
         var target = path.StartsWith("/Expenses/MyExpenses", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/Expenses/Resubmit", StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith("/Expenses/Create", StringComparison.OrdinalIgnoreCase)
             ? context.RedirectUri.Replace("/Account/Login", "/Account/MemberLogin")
             : context.RedirectUri;
         context.Response.Redirect(target);
@@ -52,6 +53,23 @@ builder.Services.AddScoped<IReportExportService, ReportExportService>();
 builder.Services.AddScoped<IRouterAiService, RouterAiService>();
 builder.Services.AddScoped<IWigoUiService, WigoUiService>();
 builder.Services.AddScoped<IProjectAccessService, ProjectAccessService>();
+
+// Member sign-in by phone + SMS OTP. "Sms:Provider": "Esms" | "Twilio" | "Log" (default: no SMS, code in the log /
+// on screen in Development).
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IMemberOtpService, MemberOtpService>();
+switch ((builder.Configuration["Sms:Provider"] ?? "Log").Trim().ToLowerInvariant())
+{
+    case "esms":
+        builder.Services.AddHttpClient<Wigo.Services.Sms.ISmsSender, Wigo.Services.Sms.EsmsSmsSender>();
+        break;
+    case "twilio":
+        builder.Services.AddHttpClient<Wigo.Services.Sms.ISmsSender, Wigo.Services.Sms.TwilioSmsSender>();
+        break;
+    default:
+        builder.Services.AddSingleton<Wigo.Services.Sms.ISmsSender, Wigo.Services.Sms.LogSmsSender>();
+        break;
+}
 builder.Services.AddHttpContextAccessor();
 Wigo.Helpers.WigoPlan.Configure(builder.Configuration["Wigo:Plan"]);
 // EPPlus 8 refuses to create workbooks until a license is chosen. Set "EPPlus:ExcelPackage:License" in

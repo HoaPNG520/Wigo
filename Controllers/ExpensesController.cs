@@ -28,6 +28,17 @@ public class ExpensesController : Controller
         _access = access;
     }
 
+    /// <summary>
+    /// Member pages need a phone sign-in (Account/MemberLogin, Member role). Returns the redirect, or null when signed in.
+    /// (The class is FinanceLead-only, so these actions are [AllowAnonymous] and check here instead.)
+    /// </summary>
+    private IActionResult? RequireMember()
+    {
+        if (User.Identity?.IsAuthenticated == true && User.IsInRole("Member")) return null;
+        var back = Request.Method == HttpMethods.Get ? Request.Path + Request.QueryString : Url.Action(nameof(Create));
+        return RedirectToAction("MemberLogin", "Account", new { returnUrl = back.ToString() });
+    }
+
     private IActionResult NoAccess(int? projectId = null)
     {
         this.Toast("Bạn không có quyền với dự án này", "Liên hệ Trưởng dự án để được cấp quyền.", "warning");
@@ -101,6 +112,7 @@ public class ExpensesController : Controller
     [AllowAnonymous]
     public async Task<IActionResult> Create(int? projectId)
     {
+        if (RequireMember() is { } login) return login;
         projectId ??= await _ui.DefaultProjectIdAsync();
         var project = projectId == null ? null : await _ui.GetProjectAsync(projectId.Value);
         if (project == null) return NotFound();
@@ -114,6 +126,7 @@ public class ExpensesController : Controller
     [RequestSizeLimit(60_000_000)]
     public async Task<IActionResult> Create(WigoSubmitInput input)
     {
+        if (RequireMember() is { } login) return login;
         var (success, error, expenseId) = await _ui.SubmitAsync(input, User.FindFirstValue(ClaimTypes.NameIdentifier));
         if (!success)
         {
@@ -141,6 +154,7 @@ public class ExpensesController : Controller
     [AllowAnonymous]
     public async Task<IActionResult> MyExpenses(int? projectId)
     {
+        if (RequireMember() is { } login) return login;
         var vm = await _ui.GetMemberBillsAsync(User.FindFirstValue(ClaimTypes.NameIdentifier), await CurrentMemberNameAsync(), projectId, Request.TrackedTokens());
         return View(vm);
     }
@@ -152,6 +166,7 @@ public class ExpensesController : Controller
     [AllowAnonymous]
     public async Task<IActionResult> Resubmit(int id)
     {
+        if (RequireMember() is { } login) return login;
         if (!await CanResubmitAsync(id)) return NotFound();
         var vm = await _ui.GetExpenseAsync(id);
         if (vm == null) return NotFound();
@@ -163,6 +178,7 @@ public class ExpensesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Resubmit(int id, List<IFormFile>? files)
     {
+        if (RequireMember() is { } login) return login;
         if (!await CanResubmitAsync(id)) return NotFound();
         if (await _ui.ResubmitAsync(id, files))
             this.Toast("Đã bổ sung ảnh mới", "Ảnh cũ vẫn được giữ trong lịch sử để người phụ trách đối chiếu.");

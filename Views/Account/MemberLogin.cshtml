@@ -1,54 +1,106 @@
 @model Wigo.ViewModels.MemberLoginViewModel
 @*
-    Member sign-in (phone number). The React app has no equivalent screen, so this uses the
-    <AdminLogin /> card design to stay consistent with Login / Register.
+    Member sign-in by phone number — UI from the original ambert project.
+    Known number → signed in straight away. New number → the name field appears, then the account is created.
+    (SMS OTP is not used for now.)
 *@
 @{
-    ViewData["Title"] = "Thành viên dự án";
-    Layout = "_AuthLayout";
+    ViewData["Title"] = "Nộp giao dịch - WIGO";
+    Layout = null;
 }
 
-<form asp-action="MemberLogin" asp-controller="Account" method="post" class="rounded-[28px] border border-primary/10 bg-card/92 p-5 shadow-[0_28px_80px_rgb(55_27_92/13%)] backdrop-blur-xl sm:p-8">
-    <input type="hidden" asp-for="IsNewUser" />
-    <div class="text-center">
-        <span class="brand-gradient mx-auto grid h-12 w-12 place-items-center rounded-2xl text-white shadow-[0_12px_26px_rgb(91_45_170/22%)]"><i data-lucide="file-up" class="size-6"></i></span>
-        <h1 class="mt-5 text-2xl font-semibold tracking-[-0.04em] text-brand-ink sm:text-[28px]">Thành viên dự án</h1>
-        <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">Đăng nhập nhanh bằng số điện thoại để nộp chứng từ Thu · Chi.</p>
-    </div>
+<!DOCTYPE html>
+<html lang="vi">
 
-    <div asp-validation-summary="ModelOnly" class="mt-6 rounded-xl border border-destructive/15 bg-danger-soft p-3 text-xs leading-5 text-destructive"></div>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    @* Same look as the original page; Tailwind + Be Vietnam Pro come from the local bundle instead of the CDN
+       (primary = #5b2daa), so the page also works offline. *@
+    <partial name="_WigoHead" />
+</head>
 
-    <div class="mt-7 space-y-4">
-        <div class="space-y-2">
-            <label asp-for="PhoneNumber" class="label">Số điện thoại</label>
-            <div class="relative">
-                <span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm font-medium text-muted-foreground">+84</span>
-                <input asp-for="PhoneNumber" type="tel" autocomplete="tel" class="input pl-12" placeholder="0768 738 714" />
+<body class="font-sans antialiased bg-[#fbf9ff] min-h-screen flex items-center justify-center p-4">
+
+    <div
+        class="w-full max-w-md bg-white rounded-3xl p-8 shadow-[0_12px_40px_rgba(37,19,78,0.08)] border border-primary/10">
+
+        <div class="mb-8 text-center">
+            <div
+                class="grid w-12 h-12 place-items-center rounded-full bg-gray-50 text-primary border border-gray-100 mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <polyline points="10 9 9 9 8 9" />
+                </svg>
             </div>
-            <span asp-validation-for="PhoneNumber" class="field-error"></span>
+            <h2 class="text-2xl font-bold text-[#2d2540]">Thành viên dự án</h2>
+            @if (Model.IsNewUser)
+            {
+                <p class="text-[13px] text-gray-500 mt-2">Lần đầu đăng nhập bằng số này. Cho WIGO biết tên của bạn để người phụ trách nhận ra chứng từ.</p>
+            }
+            else
+            {
+                <p class="text-[13px] text-gray-500 mt-2">Đăng nhập nhanh bằng số điện thoại để nộp chứng từ thu chi.</p>
+            }
         </div>
-        @if (Model.IsNewUser)
-        {
-            <div class="route-enter space-y-2">
-                <label asp-for="FullName" class="label">Tên của bạn</label>
-                <input asp-for="FullName" autocomplete="name" class="input" placeholder="Nguyễn Minh Anh" />
-                <span asp-validation-for="FullName" class="field-error"></span>
+
+        <form asp-action="MemberLogin" asp-controller="Account" method="post" class="space-y-5">
+            <input type="hidden" asp-for="IsNewUser" />
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Member"))
+            {
+                <p class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[12px] text-amber-700">Bạn đang đăng nhập tài khoản quản lý. Đăng nhập thành viên sẽ thoát tài khoản quản lý trên trình duyệt này.</p>
+            }
+            <div asp-validation-summary="ModelOnly" class="text-[12px] text-red-500 font-medium empty:hidden [&_ul]:list-none"></div>
+
+            <div>
+                <label asp-for="PhoneNumber"
+                       class="block text-xs font-semibold text-[#2d2540] mb-1.5 uppercase tracking-wide"></label>
+                <div class="relative">
+                    <span
+                    class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-medium text-[13px]">+84</span>
+                    <input asp-for="PhoneNumber" type="tel" inputmode="tel" autocomplete="tel" readonly="@Model.IsNewUser"
+                           class="w-full h-11 pl-12 pr-4 bg-gray-50 border border-gray-200 rounded-xl text-[14px] font-medium outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all @(Model.IsNewUser ? "text-gray-500" : "")"
+                           placeholder="0768 738 714" autofocus="@(!Model.IsNewUser)" />
+                </div>
+                <span asp-validation-for="PhoneNumber" class="text-[11px] text-red-500 mt-1 block font-medium"></span>
+                @if (Model.IsNewUser)
+                {
+                    <a asp-action="MemberLogin" asp-route-returnUrl="@Model.ReturnUrl" class="mt-1 inline-block text-[11px] font-semibold text-primary hover:underline">Đổi số điện thoại</a>
+                }
             </div>
-        }
+
+            @if (Model.IsNewUser)
+            {
+                <div class="animate-[fadeIn_0.3s_ease-out]">
+                    <label asp-for="FullName"
+                           class="block text-xs font-semibold text-[#2d2540] mb-1.5 uppercase tracking-wide"></label>
+                    <input asp-for="FullName" autocomplete="name" autofocus
+                           class="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-[14px] font-medium outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
+                           placeholder="Phùng Ngọc Gia Hòa" />
+                    <span asp-validation-for="FullName" class="text-[11px] text-red-500 mt-1 block font-medium"></span>
+                </div>
+            }
+
+            <button type="submit"
+                    class="w-full h-12 mt-2 bg-primary text-white rounded-xl font-semibold shadow-[0_8px_20px_rgba(91,45,170,0.25)] hover:bg-[#46208a] hover:-translate-y-0.5 transition-all">
+                @(Model.IsNewUser ? "Bắt đầu nộp giao dịch" : "Tiếp tục")
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <a asp-controller="Home" asp-action="Index"
+               class="text-[12px] font-semibold text-gray-500 hover:text-primary transition-colors">
+                Trở về trang chủ
+            </a>
+        </div>
     </div>
+</body>
 
-    <div class="mt-5 flex items-start gap-3 rounded-2xl border border-success/15 bg-success-soft/70 p-3.5">
-        <i data-lucide="shield-check" class="mt-0.5 size-[17px] text-success"></i>
-        <p class="text-[11px] leading-5 text-muted-foreground">Không cần mật khẩu. Ảnh gốc chỉ người phụ trách xem; bản công khai luôn che dữ liệu nhạy cảm.</p>
-    </div>
-
-    <button type="submit" class="btn btn-primary btn-lg mt-6 w-full">Tiếp tục <i data-lucide="arrow-right"></i></button>
-
-    <div class="mt-5 text-center text-xs text-muted-foreground">
-        Người phụ trách tài chính? <a asp-action="Login" class="font-semibold text-primary hover:underline">Đăng nhập quản lý</a>
-    </div>
-</form>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}
+</html>

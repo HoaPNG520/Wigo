@@ -7,7 +7,7 @@
     var roles = new[]
     {
         (Icon: "user-round", Title: "Người phụ trách tài chính", Description: "Duyệt Thu · Chi, quản lý ngân sách và báo cáo.", Action: "Đăng nhập quản lý", Href: Url.Action("Login", "Account"), Featured: true),
-        (Icon: "file-up", Title: "Thành viên dự án", Description: "Nộp chứng từ và theo dõi trạng thái xử lý.", Action: "Nộp giao dịch", Href: Url.Action("Create", "Expenses"), Featured: false),
+        (Icon: "file-up", Title: "Thành viên dự án", Description: "Nộp chứng từ và theo dõi trạng thái xử lý.", Action: "Nộp giao dịch", Href: Url.Action("MemberLogin", "Account"), Featured: false),
         (Icon: "building-2", Title: "Nhà tài trợ", Description: "Xem số liệu đã duyệt và chứng từ công khai.", Action: "Xem cổng minh bạch", Href: Url.Action("Organization", "Portal", new { slug = "nhomnangam" }), Featured: false),
     };
 }
