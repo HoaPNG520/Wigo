@@ -84,13 +84,17 @@ using (var scope = app.Services.CreateScope())
     await DbInitializer.SeedAsync(scope.ServiceProvider);
 }
 
+// HTTPS is opt-in outside Development: the free host URL has no SSL certificate yet.
+// Set "Wigo:ForceHttps": true in appsettings.Production.json once SSL is enabled.
+var forceHttps = app.Configuration.GetValue("Wigo:ForceHttps", app.Environment.IsDevelopment());
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
+    if (forceHttps) app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if (forceHttps) app.UseHttpsRedirection();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
